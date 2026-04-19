@@ -1,0 +1,104 @@
+server:
+  port: ${BACKEND_PORT}
+  # Penting untuk ngrok: forward X-Forwarded-* headers supaya Spring tahu
+  # request asli HTTPS dari public URL, bukan HTTP dari proxy lokal
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: siakad
+
+  datasource:
+    # ---------------------------------------------------------------------------
+    # Database — MySQL via Docker Compose
+    # ---------------------------------------------------------------------------
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USER}
+    password: ${DATABASE_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    # ---------------------------------------------------------------------------
+    # JPA / Hibernate
+    # ---------------------------------------------------------------------------
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+    show-sql: ${DEBUG_SHOW_SQL}
+
+  liquibase:
+    # ---------------------------------------------------------------------------
+    # Liquibase — schema migration
+    # ---------------------------------------------------------------------------
+    enabled: false
+    change-log: classpath:/db/changelog/master-changelog.yaml
+
+  docker:
+    # ---------------------------------------------------------------------------
+    # Docker Compose integration (spring-boot-docker-compose)
+    # Ini otomatis start docker-compose saat spring-boot:run, dan stop saat exit.
+    # ---------------------------------------------------------------------------
+    compose:
+      enabled: false # kita manage manual — lebih kontrol untuk dev
+      # kalau mau enable, set true dan configure:
+      # file: docker/docker-compose.yaml
+      # lifecycle-management: start-and-stop
+
+
+webauthn:
+  # =============================================================================
+  # WebAuthn (custom)
+  # =============================================================================
+  rp-id: ${NGROK_ORIGIN}
+  rp-name: SIAKAD Politeknik Negeri Bali
+  origins:
+    - ${NGROK_ORIGIN}
+    - https://localhost:8080
+  timeout-millis: 60000
+  # User verification: "required" | "preferred" | "discouraged"
+  # Pakai "required" supaya biometric/PIN selalu diminta (match kebutuhan skripsi)
+  user-verification: required
+  require-prf: true
+
+logging:
+  # =============================================================================
+  # Logging
+  # =============================================================================
+  level:
+    root: INFO
+    # WebAuthn verbose — perlu untuk debug di Fase 2-4
+    com.webauthn4j: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.security.web.webauthn: TRACE
+    # Hibernate SQL (aktifkan saat butuh)
+    org.hibernate.SQL: INFO
+    org.hibernate.orm.jdbc.bind: WARN
+    # App sendiri
+    id.ac.pnb.siakad: DEBUG
+
+management:
+  # =============================================================================
+  # Actuator
+  # =============================================================================
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+springdoc:
+  # =============================================================================
+  # SpringDoc / OpenAPI
+  # =============================================================================
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    display-request-duration: true
