@@ -65,6 +65,14 @@ webauthn:
   user-verification: required
   require-prf: true
 
+fabric:
+  # =============================================================================
+  # Fabric CA (custom)
+  # =============================================================================
+  ca:
+    url: ${FABRIC_CA_URL:http://localhost:7054}
+    mock: ${FABRIC_CA_MOCK:true}
+
 logging:
   # =============================================================================
   # Logging
