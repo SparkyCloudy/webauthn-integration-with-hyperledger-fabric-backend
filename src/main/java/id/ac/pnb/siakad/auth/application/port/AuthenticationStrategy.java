@@ -1,4 +1,4 @@
-package id.ac.pnb.siakad.auth.domain.strategy;
+package id.ac.pnb.siakad.auth.application.port;
 
 import id.ac.pnb.siakad.auth.application.command.AuthCommand;
 import id.ac.pnb.siakad.auth.domain.AuthenticationResult;
