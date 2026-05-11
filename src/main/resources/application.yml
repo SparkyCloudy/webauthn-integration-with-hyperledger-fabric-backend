@@ -3,18 +3,33 @@ server:
   # Penting untuk ngrok: forward X-Forwarded-* headers supaya Spring tahu
   # request asli HTTPS dari public URL, bukan HTTP dari proxy lokal
   forward-headers-strategy: framework
+  ssl:
+    enabled: ${BACKEND_SSL_ENABLED:false}
+    key-store: ${BACKEND_SSL_KEYSTORE}
+    key-store-password: ${BACKEND_SSL_KEYSTORE_PASSWORD:changeit}
+    key-store-type: PKCS12
+    key-alias: 1
+
+frontend:
+  # =============================================================================
+  # Frontend integration (custom)
+  # =============================================================================
+  url: ${FRONTEND_URL}
 
 spring:
   application:
     name: siakad
 
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+
   datasource:
     # ---------------------------------------------------------------------------
     # Database — MySQL via Docker Compose
     # ---------------------------------------------------------------------------
-    url: ${DATABASE_URL}
-    username: ${DATABASE_USER}
-    password: ${DATABASE_PASSWORD}
+    url: ${BACKEND_DATABASE_URL}
+    username: ${BACKEND_DATABASE_USER}
+    password: ${BACKEND_DATABASE_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
@@ -49,6 +64,21 @@ spring:
       # file: docker/docker-compose.yaml
       # lifecycle-management: start-and-stop
 
+  security:
+    # =============================================================================
+    # Spring Security
+    # =============================================================================
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://accounts.google.com
+
+oauth2:
+  # =============================================================================
+  # OAuth2 (custom)
+  # =============================================================================
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:mock-client-id}
 
 webauthn:
   # =============================================================================
