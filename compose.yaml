@@ -1,20 +1,22 @@
 services:
   mysql:
-    image: mysql:latest
+    image: mysql:8.0
     container_name: siakad-mysql
     restart: unless-stopped
+    networks:
+      - backend_siakad
     environment:
-      MYSQL_ROOT_PASSWORD: ${DATABASE_ROOT_PASSWORD:-rootpw}
-      MYSQL_DATABASE: ${DATABASE_NAME:-siakad}
-      MYSQL_USER: ${DATABASE_USER:-siakad}
-      MYSQL_PASSWORD: ${DATABASE_PASSWORD:-siakadpw}
+      MYSQL_ROOT_PASSWORD: ${DATABASE_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DATABASE_NAME}
+      MYSQL_USER: ${DATABASE_USER}
+      MYSQL_PASSWORD: ${DATABASE_PASSWORD}
     ports:
-      - ${DATABASE_PORT:-3306}:3306
+      - ${DATABASE_PORT}:3306
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
     volumes:
-      - mysql_data:/var/lib/mysql
+      - backend_mysql_data:/var/lib/mysql
     healthcheck:
       test:
         [
@@ -24,7 +26,7 @@ services:
           "-h",
           "localhost",
           "-uroot",
-          "-p${DATABASE_ROOT_PASSWORD:-rootpw}",
+          "-p${DATABASE_ROOT_PASSWORD}",
         ]
       interval: 5s
       timeout: 5s
@@ -40,5 +42,12 @@ services:
   #     mysql:
   #       condition: service_healthy
 
+networks:
+  siakad_net:
+    external: true
+  backend_siakad:
+    name: backend_siakad
+
 volumes:
-  mysql_data:
+  backend_mysql_data:
+    name: backend_mysql_data
