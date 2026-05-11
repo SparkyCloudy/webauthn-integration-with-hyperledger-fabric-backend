@@ -1,13 +1,15 @@
-package id.ac.pnb.siakad.auth.domain.strategy;
+package id.ac.pnb.siakad.auth.infrastructure.adapter;
 
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
 import id.ac.pnb.siakad.auth.application.command.WebauthnAuthCommand;
+import id.ac.pnb.siakad.auth.application.port.AuthenticationStrategy;
 import id.ac.pnb.siakad.auth.domain.AuthenticationResult;
 import lombok.RequiredArgsConstructor;
 
+// TODO: refactor and separate it from authentication, its for transaction signing to blockchain
 @Service
 @RequiredArgsConstructor
 public class WebauthnStrategy implements AuthenticationStrategy<WebauthnAuthCommand> {
@@ -18,9 +20,10 @@ public class WebauthnStrategy implements AuthenticationStrategy<WebauthnAuthComm
 
     boolean success = command.getUserHandle() != null;
 
-    return new AuthenticationResult(
-        success,
-        command.getUserHandle(),
-        Optional.empty());
+    // return new AuthenticationResult(
+    // success,
+    // command.getUserHandle(),
+    // Optional.empty());
+    throw new UnsupportedOperationException("WebAuthn authentication not implemented yet");
   }
 }

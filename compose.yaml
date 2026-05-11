@@ -1,4 +1,34 @@
 services:
+  backend:
+    image: eclipse-temurin:21-jdk
+    container_name: siakad-backend
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - .:/app
+      - maven_cache:/root/.m2
+    ports:
+      - "${BACKEND_PORT:-8080}:${BACKEND_PORT:-8080}"
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      FRONTEND_URL: ${FRONTEND_URL}
+      BACKEND_SSL_ENABLED: ${BACKEND_SSL_ENABLED}
+      BACKEND_SSL_KEYSTORE_PASSWORD: ${BACKEND_SSL_KEYSTORE_PASSWORD}
+      BACKEND_SSL_KEYSTORE: ${BACKEND_SSL_KEYSTORE}
+      BACKEND_DATABASE_URL: ${BACKEND_DATABASE_URL}
+      BACKEND_DATABASE_USER: ${BACKEND_DATABASE_USER}
+      BACKEND_DATABASE_PASSWORD: ${BACKEND_DATABASE_PASSWORD}
+      BACKEND_DATABASE_NAME: ${BACKEND_DATABASE_NAME}
+      BACKEND_PORT: ${BACKEND_PORT:-8080}
+      DEBUG_SHOW_SQL: ${DEBUG_SHOW_SQL:-false}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+    command: ./mvnw spring-boot:run
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - backend_siakad
+
   mysql:
     image: mysql:8.0
     container_name: siakad-mysql
@@ -7,11 +37,11 @@ services:
       - backend_siakad
     environment:
       MYSQL_ROOT_PASSWORD: ${DATABASE_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${DATABASE_NAME}
-      MYSQL_USER: ${DATABASE_USER}
-      MYSQL_PASSWORD: ${DATABASE_PASSWORD}
+      MYSQL_DATABASE: ${BACKEND_DATABASE_NAME}
+      MYSQL_USER: ${BACKEND_DATABASE_USER}
+      MYSQL_PASSWORD: ${BACKEND_DATABASE_PASSWORD}
     ports:
-      - ${DATABASE_PORT}:3306
+      - ${BACKEND_DATABASE_PORT}:3306
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
@@ -51,3 +81,5 @@ networks:
 volumes:
   backend_mysql_data:
     name: backend_mysql_data
+  maven_cache:
+    name: maven_cache
