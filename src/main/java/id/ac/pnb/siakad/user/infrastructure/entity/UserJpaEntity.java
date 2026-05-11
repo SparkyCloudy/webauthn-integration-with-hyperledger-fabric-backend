@@ -39,6 +39,9 @@ public class UserJpaEntity extends AuditableEntity {
   @Column(name = "user_handle", nullable = false, unique = true, length = 64)
   private byte[] userHandle;
 
+  @Column(name = "picture", length = 512)
+  private String picture;
+
   @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<FabricWalletBackupJpaEntity> walletBackups = new ArrayList<>();
 
