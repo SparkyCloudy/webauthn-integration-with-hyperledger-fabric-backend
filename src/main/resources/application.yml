@@ -1,5 +1,5 @@
 server:
-  port: ${BACKEND_PORT}
+  port: ${BACKEND_PORT:8080}
   # Penting untuk ngrok: forward X-Forwarded-* headers supaya Spring tahu
   # request asli HTTPS dari public URL, bukan HTTP dari proxy lokal
   forward-headers-strategy: framework
@@ -14,7 +14,7 @@ frontend:
   # =============================================================================
   # Frontend integration (custom)
   # =============================================================================
-  url: ${FRONTEND_URL}
+  url: ${FRONTEND_URL:http://localhost:3000}
 
 spring:
   application:
@@ -43,27 +43,28 @@ spring:
         dialect: org.hibernate.dialect.MySQLDialect
         format_sql: true
         jdbc:
-          time_zone: UTC
-    show-sql: ${DEBUG_SHOW_SQL}
+          time_zone: GMT+8
+    show-sql: ${DEBUG_SHOW_SQL:false}
 
   liquibase:
     # ---------------------------------------------------------------------------
     # Liquibase — schema migration
     # ---------------------------------------------------------------------------
     enabled: false
-    change-log: classpath:/db/changelog/master-changelog.yaml
+    change-log: classpath:db/changelog/master-changelog.yaml
 
   docker:
     # ---------------------------------------------------------------------------
     # Docker Compose integration (spring-boot-docker-compose)
-    # Ini otomatis start docker-compose saat spring-boot:run, dan stop saat exit.
     # ---------------------------------------------------------------------------
     compose:
-      enabled: false # kita manage manual — lebih kontrol untuk dev
-      # kalau mau enable, set true dan configure:
-      # file: docker/docker-compose.yaml
+      enabled: false
+      # file: compose.yaml
       # lifecycle-management: start-and-stop
-
+      # stop:
+      #   command: down
+      #   timeout: 1m
+      #
   security:
     # =============================================================================
     # Spring Security
@@ -77,18 +78,28 @@ oauth2:
   # =============================================================================
   # OAuth2 (custom)
   # =============================================================================
-  google:
-    client-id: ${GOOGLE_CLIENT_ID:mock-client-id}
+  google-client-id: ${GOOGLE_CLIENT_ID:mock-client-id}
+
+jwt:
+  # =============================================================================
+  # JWT (custom)
+  # =============================================================================
+  # PEM file paths for PKCS8 private key and X.509 public key.
+  private-key-path: ${BACKEND_JWT_PRIVATE_KEY}
+  public-key-path: ${BACKEND_JWT_PUBLIC_KEY}
+  access-token-expiration: ${BACKEND_JWT_ACCESS_TOKEN_EXPIRATION:15m}
+  refresh-token-expiration: ${BACKEND_JWT_REFRESH_TOKEN_EXPIRATION:7d}
 
 webauthn:
   # =============================================================================
   # WebAuthn (custom)
   # =============================================================================
-  rp-id: ${NGROK_ORIGIN}
+  rp-id: ${WEBAUTHN_RP_ID:localhost}
   rp-name: SIAKAD Politeknik Negeri Bali
   origins:
     - ${NGROK_ORIGIN}
-    - https://localhost:8080
+    - http://localhost:${BACKEND_PORT:8080}
+    - https://localhost:${BACKEND_PORT:8080}
   timeout-millis: 60000
   # User verification: "required" | "preferred" | "discouraged"
   # Pakai "required" supaya biometric/PIN selalu diminta (match kebutuhan skripsi)

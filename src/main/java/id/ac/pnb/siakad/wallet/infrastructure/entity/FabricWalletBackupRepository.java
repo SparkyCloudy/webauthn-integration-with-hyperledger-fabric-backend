@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import id.ac.pnb.siakad.user.infrastructure.entity.UserJpaEntity;
+import id.ac.pnb.siakad.user.infrastructure.database.UserJpaEntity;
 
 @Repository
 public interface FabricWalletBackupRepository extends JpaRepository<FabricWalletBackupJpaEntity, UUID> {

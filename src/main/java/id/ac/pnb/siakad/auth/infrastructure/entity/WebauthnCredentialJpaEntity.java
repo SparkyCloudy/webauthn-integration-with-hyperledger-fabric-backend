@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
 import id.ac.pnb.siakad.shared.infrastructure.entity.AuditableEntity;
-import id.ac.pnb.siakad.user.infrastructure.entity.UserJpaEntity;
+import id.ac.pnb.siakad.user.infrastructure.database.UserJpaEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;

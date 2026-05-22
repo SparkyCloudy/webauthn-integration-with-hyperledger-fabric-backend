@@ -16,4 +16,9 @@ public class FabricCaClientAdapter implements FabricCaGateway {
   public String registerUser(String enrollmentId, String role) {
     return fabricCaClientService.registerUser(enrollmentId, role);
   }
+
+  @Override
+  public String enrollUser(String enrollmentId, String enrollmentSecret, String csrPem) {
+    return fabricCaClientService.enrollUser(enrollmentId, enrollmentSecret, csrPem);
+  }
 }

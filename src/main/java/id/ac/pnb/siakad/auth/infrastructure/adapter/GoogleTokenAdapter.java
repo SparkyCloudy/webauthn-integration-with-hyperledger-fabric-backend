@@ -2,7 +2,6 @@ package id.ac.pnb.siakad.auth.infrastructure.adapter;
 
 import java.util.Collections;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
@@ -10,34 +9,36 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
 
-import id.ac.pnb.siakad.auth.application.port.GoogleTokenGateway;
+import id.ac.pnb.siakad.auth.application.gateway.GoogleTokenGateway;
 import id.ac.pnb.siakad.auth.domain.GoogleProfile;
-import lombok.extern.slf4j.Slf4j;
+import id.ac.pnb.siakad.shared.application.exception.UnauthorizedException;
+import id.ac.pnb.siakad.shared.application.gateway.LoggerGateway;
+import id.ac.pnb.siakad.shared.infrastructure.properties.OAuth2Properties;
 
 @Component
-@Slf4j
 public class GoogleTokenAdapter implements GoogleTokenGateway {
 
+  private final LoggerGateway log;
   private final GoogleIdTokenVerifier verifier;
 
-  public GoogleTokenAdapter(@Value("${oauth2.google.client-id}") String clientId) {
+  public GoogleTokenAdapter(OAuth2Properties oAuth2Properties, LoggerGateway log) {
+    this.log = log;
     this.verifier = new GoogleIdTokenVerifier.Builder(new NetHttpTransport(), new GsonFactory())
-        .setAudience(Collections.singletonList(clientId))
+        .setAudience(Collections.singletonList(oAuth2Properties.getGoogleClientId()))
         .build();
   }
 
   @Override
   public GoogleProfile verifyToken(String idTokenString) {
     try {
-      log.trace("Verifying Google ID token: {}", idTokenString);
+      log.info("Verifying Google ID token");
       GoogleIdToken idToken = verifier.verify(idTokenString);
 
       if (idToken == null) {
-        log.error("Invalid Google ID token.");
-        throw new IllegalArgumentException("Invalid ID token.");
+        throw new UnauthorizedException("Invalid or expired Google token");
       }
 
-      GoogleIdToken.Payload payload = idToken.getPayload();
+      var payload = idToken.getPayload();
       return new GoogleProfile(
           payload.getSubject(),
           payload.getEmail(),
@@ -48,7 +49,7 @@ public class GoogleTokenAdapter implements GoogleTokenGateway {
           (String) payload.get("picture"));
     } catch (Exception e) {
       log.error("Token verification failed", e);
-      throw new IllegalArgumentException("Token verification failed: " + e.getMessage());
+      throw new UnauthorizedException("Invalid or expired Google token");
     }
   }
 }

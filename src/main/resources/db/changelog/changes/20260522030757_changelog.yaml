@@ -1,0 +1,297 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1779419297476-1
+      author: root (generated)
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: app_usersPK
+                  defaultValueComputed: (uuid_to_bin(uuid(), 0))
+                  name: id
+                  type: BINARY(16)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: created_at
+                  type: datetime(6)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: display_name
+                  type: VARCHAR(128)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: email
+                  type: VARCHAR(64)
+              - column:
+                  name: picture
+                  type: VARCHAR(512)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: role
+                  type: ENUM('STUDENT', 'LECTURER', 'ADMIN')
+            tableName: app_users
+  - changeSet:
+      id: 1779419297476-2
+      author: root (generated)
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: fabric_wallet_backupsPK
+                  name: id
+                  type: BINARY(16)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: created_at
+                  type: datetime(6)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: cert
+                  type: TEXT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: credential_id
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: enc_priv_key
+                  type: TEXT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: iv
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: app_user_id
+                  type: BINARY(16)
+            tableName: fabric_wallet_backups
+  - changeSet:
+      id: 1779419297476-3
+      author: root (generated)
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: identity_auditsPK
+                  name: id
+                  type: BINARY(16)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: created_at
+                  type: datetime(6)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: action
+                  type: VARCHAR(64)
+              - column:
+                  name: actor_user_id
+                  type: BINARY(16)
+              - column:
+                  name: attempt_count
+                  type: INT
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: status
+                  type: VARCHAR(32)
+              - column:
+                  name: target_email
+                  type: VARCHAR(255)
+              - column:
+                  name: target_role
+                  type: VARCHAR(32)
+              - column:
+                  name: tx_reference
+                  type: VARCHAR(128)
+            tableName: identity_audits
+  - changeSet:
+      id: 1779419297476-4
+      author: root (generated)
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: webauthn_challengesPK
+                  name: id
+                  type: BINARY(16)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: created_at
+                  type: datetime(6)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: challenge
+                  type: VARBINARY(64)
+              - column:
+                  name: consumed_at
+                  type: datetime(6)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: expires_at
+                  type: datetime(6)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: purpose
+                  type: ENUM('AUTHENTICATION', 'REGISTRATION')
+              - column:
+                  constraints:
+                    nullable: false
+                  name: user_id
+                  type: BINARY(16)
+            tableName: webauthn_challenges
+  - changeSet:
+      id: 1779419297476-5
+      author: root (generated)
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: webauthn_credentialsPK
+                  name: id
+                  type: BINARY(16)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: created_at
+                  type: datetime(6)
+              - column:
+                  name: aaguid
+                  type: VARBINARY(16)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: backed_up
+                  type: BIT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: credential_id
+                  type: VARBINARY(255)
+              - column:
+                  name: label
+                  type: VARCHAR(128)
+              - column:
+                  name: last_used_at
+                  type: datetime(6)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: public_key_cose
+                  type: VARBINARY(1024)
+              - column:
+                  constraints:
+                    nullable: false
+                  defaultValueNumeric: 0
+                  name: sign_count
+                  type: BIGINT UNSIGNED NOT NULL
+              - column:
+                  name: transports
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: uv_initialized
+                  type: BIT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: app_user_id
+                  type: BINARY(16)
+            tableName: webauthn_credentials
+  - changeSet:
+      id: 1779419297476-6
+      author: root (generated)
+      changes:
+        - addUniqueConstraint:
+            columnNames: email
+            constraintName: UC_APP_USERSEMAIL_COL
+            tableName: app_users
+  - changeSet:
+      id: 1779419297476-7
+      author: root (generated)
+      changes:
+        - addUniqueConstraint:
+            columnNames: challenge
+            constraintName: UC_WEBAUTHN_CHALLENGESCHALLENGE_COL
+            tableName: webauthn_challenges
+  - changeSet:
+      id: 1779419297476-8
+      author: root (generated)
+      changes:
+        - addUniqueConstraint:
+            columnNames: credential_id
+            constraintName: UC_WEBAUTHN_CREDENTIALSCREDENTIAL_ID_COL
+            tableName: webauthn_credentials
+  - changeSet:
+      id: 1779419297476-9
+      author: root (generated)
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: user_id
+            baseTableName: webauthn_challenges
+            constraintName: FK1hluuncyx8rn4d4gcwwiso2rp
+            deferrable: false
+            initiallyDeferred: false
+            referencedColumnNames: id
+            referencedTableName: app_users
+            validate: true
+  - changeSet:
+      id: 1779419297476-10
+      author: root (generated)
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: app_user_id
+            baseTableName: webauthn_credentials
+            constraintName: FKjqsyurmqarwwsgwymxao2e56e
+            deferrable: false
+            initiallyDeferred: false
+            referencedColumnNames: id
+            referencedTableName: app_users
+            validate: true
+  - changeSet:
+      id: 1779419297476-11
+      author: root (generated)
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: app_user_id
+            baseTableName: fabric_wallet_backups
+            constraintName: FKqi6m0vo9ff0pwpvp4xp0237f8
+            deferrable: false
+            initiallyDeferred: false
+            referencedColumnNames: id
+            referencedTableName: app_users
+            validate: true
