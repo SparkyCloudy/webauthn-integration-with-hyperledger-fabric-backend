@@ -1,0 +1,54 @@
+databaseChangeLog:
+- changeSet:
+    id: 1779617290803-3
+    author: root (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: user_credentialsPK
+            name: credential_id
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: backup_eligible
+            type: BIT
+        - column:
+            constraints:
+              nullable: false
+            name: backup_state
+            type: BIT
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: datetime(6)
+        - column:
+            name: label
+            type: VARCHAR(255)
+        - column:
+            name: last_used
+            type: datetime(6)
+        - column:
+            constraints:
+              nullable: false
+            name: public_key
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: signature_count
+            type: INT
+        - column:
+            name: transports
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: user_id
+            type: BINARY(16)
+        tableName: user_credentials

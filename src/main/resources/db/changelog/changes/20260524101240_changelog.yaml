@@ -1,0 +1,32 @@
+databaseChangeLog:
+- changeSet:
+    id: 1779617581597-3
+    author: root (generated)
+    changes:
+    - dropTable:
+        tableName: fabric_wallet_backups
+- changeSet:
+    id: 1779617581597-4
+    author: root (generated)
+    changes:
+    - dropTable:
+        tableName: identity_audits
+- changeSet:
+    id: 1779617581597-1
+    author: root (generated)
+    changes:
+    - addDefaultValue:
+        columnDataType: blob(16)
+        columnName: id
+        defaultValueComputed: uuid_to_bin(uuid(), 0)
+        tableName: app_users
+- changeSet:
+    id: 1779617581597-2
+    author: root (generated)
+    changes:
+    - addDefaultValue:
+        columnDataType: blob(16)
+        columnName: id
+        defaultValueComputed: uuid_to_bin(uuid(), 0)
+        tableName: app_users
+
