@@ -9,7 +9,11 @@ public interface JwtGateway {
 
   String generateRefreshToken(String userId);
 
-  String extractUsername(String token);
+  String generateRefreshToken(Map<String, Object> extraClaims, String userId);
+
+  String extractUserId(String token);
+
+  Map<String, Object> extractClaims(String token);
 
   boolean isTokenValid(String token);
 }

@@ -2,6 +2,8 @@ package id.ac.pnb.siakad.shared.infrastructure.config;
 
 import java.io.IOException;
 import java.util.Collections;
+import java.util.Locale;
+import java.util.Map;
 
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -28,7 +30,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       throws ServletException, IOException {
     final String authHeader = request.getHeader("Authorization");
     final String jwt;
-    final String username;
+    final String userId;
 
     if (authHeader == null || !authHeader.startsWith("Bearer ")) {
       filterChain.doFilter(request, response);
@@ -38,13 +40,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     jwt = authHeader.substring(7);
 
     if (jwtGateway.isTokenValid(jwt)) {
-      username = jwtGateway.extractUsername(jwt);
-      if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-        // We use PreAuthenticatedAuthenticationToken because the user is already authenticated via Google/JWT
+      userId = jwtGateway.extractUserId(jwt);
+      if (userId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+        Map<String, Object> claims = jwtGateway.extractClaims(jwt);
+        String role = String.valueOf(claims.getOrDefault("role", "student"));
+        String authority = "ROLE_" + role.toUpperCase(Locale.ROOT);
+
         PreAuthenticatedAuthenticationToken authToken = new PreAuthenticatedAuthenticationToken(
-            username,
+            claims.get("display_name"),
             null,
-            Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER")));
+            Collections.singletonList(new SimpleGrantedAuthority(authority)));
         authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         SecurityContextHolder.getContext().setAuthentication(authToken);
       }

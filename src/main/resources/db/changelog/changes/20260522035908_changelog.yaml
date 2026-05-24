@@ -1,0 +1,28 @@
+databaseChangeLog:
+- changeSet:
+    id: 1779422361501-1
+    author: root (generated)
+    changes:
+    - dropNotNullConstraint:
+        columnDataType: varchar(128)
+        columnName: display_name
+        tableName: app_users
+- changeSet:
+    id: 1779422361501-2
+    author: root (generated)
+    changes:
+    - addDefaultValue:
+        columnDataType: blob(16)
+        columnName: id
+        defaultValueComputed: uuid_to_bin(uuid(), 0)
+        tableName: app_users
+- changeSet:
+    id: 1779422361501-3
+    author: root (generated)
+    changes:
+    - addDefaultValue:
+        columnDataType: blob(16)
+        columnName: id
+        defaultValueComputed: uuid_to_bin(uuid(), 0)
+        tableName: app_users
+

@@ -1,0 +1,67 @@
+databaseChangeLog:
+- changeSet:
+    id: 1779542945200-3
+    author: root (generated)
+    changes:
+    - dropForeignKeyConstraint:
+        baseTableName: webauthn_challenges
+        constraintName: FK1hluuncyx8rn4d4gcwwiso2rp
+- changeSet:
+    id: 1779542945200-4
+    author: root (generated)
+    changes:
+    - dropForeignKeyConstraint:
+        baseTableName: webauthn_credentials
+        constraintName: FKjqsyurmqarwwsgwymxao2e56e
+- changeSet:
+    id: 1779542945200-5
+    author: root (generated)
+    changes:
+    - dropForeignKeyConstraint:
+        baseTableName: fabric_wallet_backups
+        constraintName: FKqi6m0vo9ff0pwpvp4xp0237f8
+- changeSet:
+    id: 1779542945200-6
+    author: root (generated)
+    changes:
+    - dropUniqueConstraint:
+        constraintName: UC_WEBAUTHN_CHALLENGESCHALLENGE_COL
+        tableName: webauthn_challenges
+- changeSet:
+    id: 1779542945200-7
+    author: root (generated)
+    changes:
+    - dropUniqueConstraint:
+        constraintName: UC_WEBAUTHN_CREDENTIALSCREDENTIAL_ID_COL
+        tableName: webauthn_credentials
+- changeSet:
+    id: 1779542945200-8
+    author: root (generated)
+    changes:
+    - dropTable:
+        tableName: webauthn_challenges
+- changeSet:
+    id: 1779542945200-9
+    author: root (generated)
+    changes:
+    - dropTable:
+        tableName: webauthn_credentials
+- changeSet:
+    id: 1779542945200-1
+    author: root (generated)
+    changes:
+    - addDefaultValue:
+        columnDataType: blob(16)
+        columnName: id
+        defaultValueComputed: uuid_to_bin(uuid(), 0)
+        tableName: app_users
+- changeSet:
+    id: 1779542945200-2
+    author: root (generated)
+    changes:
+    - addDefaultValue:
+        columnDataType: blob(16)
+        columnName: id
+        defaultValueComputed: uuid_to_bin(uuid(), 0)
+        tableName: app_users
+

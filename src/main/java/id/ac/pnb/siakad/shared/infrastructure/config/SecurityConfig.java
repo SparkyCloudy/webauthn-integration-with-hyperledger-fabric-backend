@@ -1,28 +1,29 @@
 package id.ac.pnb.siakad.shared.infrastructure.config;
 
+import java.io.IOException;
 import java.util.Arrays;
-import java.util.Collections;
+import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.Customizer;
+import org.springframework.context.annotation.Primary;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import id.ac.pnb.siakad.auth.infrastructure.webauthn.WebauthnProperties;
+import id.ac.pnb.siakad.shared.api.dto.ErrorResponse;
 import id.ac.pnb.siakad.shared.infrastructure.properties.FrontendProperties;
-import id.ac.pnb.siakad.user.application.port.UserRepositoryPort;
+import id.ac.pnb.siakad.shared.infrastructure.properties.WebauthnProperties;
 import lombok.RequiredArgsConstructor;
+import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 @EnableWebSecurity
@@ -31,26 +32,31 @@ public class SecurityConfig {
 
   private final FrontendProperties frontendProperties;
   private final WebauthnProperties webauthnProperties;
-  private final UserRepositoryPort userRepositoryPort;
   private final JwtAuthenticationFilter jwtAuthenticationFilter;
+  private final ObjectMapper objectMapper;
 
   @Bean
-  public UserDetailsService userDetailsService() {
-    return username -> userRepositoryPort.findByUsername(username)
-        .map(u -> new User(u.getUsername(), "", Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER"))))
-        .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
-  }
-
-  @Bean
-  public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+  public SecurityFilterChain securityFilterChain(HttpSecurity http, CorsConfigurationSource configurationSource)
+      throws Exception {
     http
-        .cors(Customizer.withDefaults())
+        .cors(cors -> cors.configurationSource(configurationSource))
         .csrf(csrf -> csrf.disable())
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authorizeHttpRequests(
-            authorize -> authorize.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                .requestMatchers("/api/auth/**", "/api/admin/lecturers/register").permitAll()
-                .anyRequest().authenticated())
+        .authorizeHttpRequests(authorize -> authorize
+            .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+            .requestMatchers(HttpMethod.POST, "/api/auth/google", "/api/auth/refresh")
+            .permitAll()
+            .requestMatchers("/api/admin/**").hasRole("ADMIN")
+            .anyRequest().authenticated())
+        .exceptionHandling(exception -> exception
+            .authenticationEntryPoint((request, response, authException) -> writeErrorResponse(
+                response,
+                HttpStatus.UNAUTHORIZED,
+                "Unauthorized"))
+            .accessDeniedHandler((request, response, accessDeniedException) -> writeErrorResponse(
+                response,
+                HttpStatus.FORBIDDEN,
+                "Forbidden")))
         .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
         .webAuthn(webAuthn -> webAuthn.rpName(webauthnProperties.getRpName()).rpId(webauthnProperties.getRpId())
             .allowedOrigins(webauthnProperties.getOrigins().toArray(new String[0])));
@@ -58,6 +64,7 @@ public class SecurityConfig {
     return http.build();
   }
 
+  @Primary
   @Bean
   public CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration configuration = new CorsConfiguration();
@@ -68,5 +75,15 @@ public class SecurityConfig {
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", configuration);
     return source;
+  }
+
+  private void writeErrorResponse(
+      jakarta.servlet.http.HttpServletResponse response,
+      HttpStatus status,
+      String message) throws IOException {
+    ErrorResponse body = new ErrorResponse(message, status.value(), List.of(message));
+    response.setStatus(status.value());
+    response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+    objectMapper.writeValue(response.getWriter(), body);
   }
 }
