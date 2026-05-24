@@ -32,14 +32,12 @@ public class JwtGatewayImpl implements JwtGateway {
 
   private final LoggerGateway log;
   private final JwtProperties jwtProperties;
-  private final ResourceLoader resourceLoader;
   private final PrivateKey privateKey;
   private final PublicKey publicKey;
 
   public JwtGatewayImpl(final JwtProperties jwtProperties, final ResourceLoader resourceLoader,
       final LoggerGateway log) {
     this.jwtProperties = jwtProperties;
-    this.resourceLoader = resourceLoader;
     this.log = log;
     try {
       KeyMaterial keyMaterial = loadKeyMaterial(jwtProperties, resourceLoader);

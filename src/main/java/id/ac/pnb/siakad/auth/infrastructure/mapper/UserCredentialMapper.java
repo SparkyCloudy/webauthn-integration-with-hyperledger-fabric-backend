@@ -40,9 +40,9 @@ public abstract class UserCredentialMapper {
       }
     }
 
-    return ImmutableCredentialRecord.builder()
+    var builder = ImmutableCredentialRecord.builder()
         .credentialId(new Bytes(Base64UrlUtil.decode(entity.getCredentialId())))
-        .userEntityUserId(new Bytes(entity.getUserId().toString().getBytes(StandardCharsets.UTF_8)))
+        .userEntityUserId(new Bytes(uuidToBytes(entity.getUserId())))
         .publicKey(ImmutablePublicKeyCose.fromBase64(entity.getPublicKey()))
         .label(entity.getLabel())
         .signatureCount(entity.getSignatureCount())
@@ -51,7 +51,16 @@ public abstract class UserCredentialMapper {
         .transports(transportSet)
         .created(entity.getCreatedAt())
         .lastUsed(entity.getLastUsed())
-        .build();
+        .uvInitialized(entity.getUvInitialized() != null ? entity.getUvInitialized() : false);
+
+    if (entity.getAttestationObject() != null && !entity.getAttestationObject().isBlank()) {
+      builder.attestationObject(new Bytes(Base64UrlUtil.decode(entity.getAttestationObject())));
+    }
+    if (entity.getAttestationClientDataJson() != null && !entity.getAttestationClientDataJson().isBlank()) {
+      builder.attestationClientDataJSON(new Bytes(Base64UrlUtil.decode(entity.getAttestationClientDataJson())));
+    }
+
+    return builder.build();
   }
 
   public UserCredentialJpaEntity toJpa(CredentialRecord record) {
@@ -62,14 +71,22 @@ public abstract class UserCredentialMapper {
     UserCredentialJpaEntity entity = new UserCredentialJpaEntity();
     entity.setCredentialId(Base64UrlUtil.encodeToString(record.getCredentialId().getBytes()));
 
-    String uuidStr = new String(record.getUserEntityUserId().getBytes(), StandardCharsets.UTF_8);
-    entity.setUserId(UUID.fromString(uuidStr));
+    entity.setUserId(bytesToUuid(record.getUserEntityUserId().getBytes()));
 
     entity.setPublicKey(Base64UrlUtil.encodeToString(record.getPublicKey().getBytes()));
     entity.setLabel(record.getLabel());
     entity.setSignatureCount((int) record.getSignatureCount());
     entity.setBackupEligible(record.isBackupEligible());
     entity.setBackupState(record.isBackupState());
+    entity.setUvInitialized(record.isUvInitialized());
+
+    if (record.getAttestationObject() != null) {
+      entity.setAttestationObject(Base64UrlUtil.encodeToString(record.getAttestationObject().getBytes()));
+    }
+    if (record.getAttestationClientDataJSON() != null) {
+      entity
+          .setAttestationClientDataJson(Base64UrlUtil.encodeToString(record.getAttestationClientDataJSON().getBytes()));
+    }
 
     if (record.getTransports() != null) {
       entity.setTransports(record.getTransports().stream()
@@ -78,5 +95,28 @@ public abstract class UserCredentialMapper {
     }
 
     return entity;
+  }
+
+  private byte[] uuidToBytes(UUID uuid) {
+    if (uuid == null) {
+      return null;
+    }
+    java.nio.ByteBuffer bb = java.nio.ByteBuffer.allocate(16);
+    bb.putLong(uuid.getMostSignificantBits());
+    bb.putLong(uuid.getLeastSignificantBits());
+    return bb.array();
+  }
+
+  private UUID bytesToUuid(byte[] bytes) {
+    if (bytes == null || bytes.length != 16) {
+      if (bytes != null && bytes.length == 36) {
+        return UUID.fromString(new String(bytes, StandardCharsets.UTF_8));
+      }
+      throw new IllegalArgumentException("Invalid UUID byte array length: " + (bytes != null ? bytes.length : 0));
+    }
+    java.nio.ByteBuffer bb = java.nio.ByteBuffer.wrap(bytes);
+    long high = bb.getLong();
+    long low = bb.getLong();
+    return new UUID(high, low);
   }
 }

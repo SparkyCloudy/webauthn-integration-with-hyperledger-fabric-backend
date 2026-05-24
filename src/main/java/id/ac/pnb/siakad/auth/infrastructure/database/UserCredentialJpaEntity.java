@@ -48,4 +48,13 @@ public class UserCredentialJpaEntity {
 
   @Column(name = "backup_state", nullable = false)
   private Boolean backupState = false;
+
+  @Column(name = "uv_initialized", nullable = false)
+  private Boolean uvInitialized = false;
+
+  @Column(name = "attestation_object", columnDefinition = "TEXT")
+  private String attestationObject;
+
+  @Column(name = "attestation_client_data_json", columnDefinition = "TEXT")
+  private String attestationClientDataJson;
 }

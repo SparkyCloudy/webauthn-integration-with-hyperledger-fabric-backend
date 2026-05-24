@@ -14,7 +14,8 @@ frontend:
   # =============================================================================
   # Frontend integration (custom)
   # =============================================================================
-  url: ${FRONTEND_URL:http://localhost:3000}
+  url:
+    - ${FRONTEND_URL:http://localhost:5151}
 
 spring:
   application:
@@ -97,9 +98,7 @@ webauthn:
   rp-id: ${WEBAUTHN_RP_ID:localhost}
   rp-name: SIAKAD Politeknik Negeri Bali
   origins:
-    - ${NGROK_ORIGIN}
-    - http://localhost:${BACKEND_PORT:8080}
-    - https://localhost:${BACKEND_PORT:8080}
+    - ${FRONTEND_URL:http://localhost:5151}
   timeout-millis: 60000
   # User verification: "required" | "preferred" | "discouraged"
   # Pakai "required" supaya biometric/PIN selalu diminta (match kebutuhan skripsi)

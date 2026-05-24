@@ -50,8 +50,7 @@ public class UserCredentialRepositoryAdapter implements UserCredentialRepository
 
   @Override
   public List<CredentialRecord> findByUserId(Bytes userId) {
-    String uuidStr = new String(userId.getBytes(), StandardCharsets.UTF_8);
-    UUID userIdLong = UUID.fromString(uuidStr);
+    UUID userIdLong = bytesToUuid(userId.getBytes());
     return jpaRepository.findByUserId(userIdLong).stream()
         .map(userCredentialMapper::toRecord)
         .collect(Collectors.toList());
@@ -61,5 +60,18 @@ public class UserCredentialRepositoryAdapter implements UserCredentialRepository
   public void delete(Bytes credentialId) {
     String credentialIdStr = Base64UrlUtil.encodeToString(credentialId.getBytes());
     jpaRepository.deleteById(credentialIdStr);
+  }
+
+  private UUID bytesToUuid(byte[] bytes) {
+    if (bytes == null || bytes.length != 16) {
+      if (bytes != null && bytes.length == 36) {
+        return UUID.fromString(new String(bytes, StandardCharsets.UTF_8));
+      }
+      throw new IllegalArgumentException("Invalid UUID byte array length: " + (bytes != null ? bytes.length : 0));
+    }
+    java.nio.ByteBuffer bb = java.nio.ByteBuffer.wrap(bytes);
+    long high = bb.getLong();
+    long low = bb.getLong();
+    return new UUID(high, low);
   }
 }

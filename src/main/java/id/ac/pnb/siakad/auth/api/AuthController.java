@@ -1,8 +1,5 @@
 package id.ac.pnb.siakad.auth.api;
 
-import java.time.Duration;
-
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +16,7 @@ import id.ac.pnb.siakad.auth.application.dto.AuthTokens;
 import id.ac.pnb.siakad.auth.application.usecase.GoogleLoginUseCase;
 import id.ac.pnb.siakad.auth.application.usecase.RefreshSessionUseCase;
 import id.ac.pnb.siakad.shared.application.port.LoggerGateway;
+import id.ac.pnb.siakad.shared.infrastructure.properties.JwtProperties;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -31,9 +29,7 @@ public class AuthController {
   private final LoggerGateway log;
   private final GoogleLoginUseCase googleLoginUseCase;
   private final RefreshSessionUseCase refreshSessionUseCase;
-
-  @Value("${jwt.refresh.expiration:604800000}")
-  private long refreshTokenExpirationMs;
+  private final JwtProperties jwtProperties;
 
   @PostMapping("/google")
   public ResponseEntity<AuthResponse> authenticateWithGoogle(@Valid @RequestBody GoogleLoginRequest request) {
@@ -43,9 +39,9 @@ public class AuthController {
 
     ResponseCookie refreshCookie = ResponseCookie.from("refresh_token", tokens.refresh())
         .httpOnly(true)
-        .secure(true) // Should be true in production (HTTPS)
-        .path("/") // valid for both /auth/refresh and /api/auth/refresh
-        .maxAge(Duration.ofSeconds(refreshTokenExpirationMs / 1000)) // maxAge is in seconds
+        .secure(true)
+        .path("/")
+        .maxAge(jwtProperties.getRefreshTokenExpiration())
         .sameSite("Lax")
         .build();
 

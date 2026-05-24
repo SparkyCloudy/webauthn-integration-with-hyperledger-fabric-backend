@@ -31,8 +31,7 @@ public class PublicKeyCredentialUserEntityRepositoryAdapter implements PublicKey
   @Override
   public PublicKeyCredentialUserEntity findById(Bytes id) {
     try {
-      String uuidStr = new String(id.getBytes(), StandardCharsets.UTF_8);
-      UUID userId = UUID.fromString(uuidStr);
+      UUID userId = bytesToUuid(id.getBytes());
       UserProfile user = userQueryGateway.findById(userId);
       if (user == null) {
         return null;
@@ -55,9 +54,32 @@ public class PublicKeyCredentialUserEntityRepositoryAdapter implements PublicKey
 
   private PublicKeyCredentialUserEntity toUserEntity(UserProfile user) {
     return ImmutablePublicKeyCredentialUserEntity.builder()
-        .id(new Bytes(user.id().toString().getBytes(StandardCharsets.UTF_8)))
+        .id(new Bytes(uuidToBytes(user.id())))
         .name(user.email())
         .displayName(user.displayName() != null ? user.displayName() : user.email())
         .build();
+  }
+
+  private byte[] uuidToBytes(UUID uuid) {
+    if (uuid == null) {
+      return null;
+    }
+    java.nio.ByteBuffer bb = java.nio.ByteBuffer.allocate(16);
+    bb.putLong(uuid.getMostSignificantBits());
+    bb.putLong(uuid.getLeastSignificantBits());
+    return bb.array();
+  }
+
+  private UUID bytesToUuid(byte[] bytes) {
+    if (bytes == null || bytes.length != 16) {
+      if (bytes != null && bytes.length == 36) {
+        return UUID.fromString(new String(bytes, StandardCharsets.UTF_8));
+      }
+      throw new IllegalArgumentException("Invalid UUID byte array length: " + (bytes != null ? bytes.length : 0));
+    }
+    java.nio.ByteBuffer bb = java.nio.ByteBuffer.wrap(bytes);
+    long high = bb.getLong();
+    long low = bb.getLong();
+    return new UUID(high, low);
   }
 }

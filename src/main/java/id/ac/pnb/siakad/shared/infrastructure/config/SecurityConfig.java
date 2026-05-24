@@ -13,15 +13,19 @@ import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import id.ac.pnb.siakad.auth.infrastructure.adapter.WebAuthnAuthenticationFilterPostProcessor;
 import id.ac.pnb.siakad.shared.api.dto.ErrorResponse;
 import id.ac.pnb.siakad.shared.infrastructure.properties.FrontendProperties;
 import id.ac.pnb.siakad.shared.infrastructure.properties.WebauthnProperties;
+import id.ac.pnb.siakad.user.application.port.UserQueryGateway;
 import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.ObjectMapper;
 
@@ -34,6 +38,8 @@ public class SecurityConfig {
   private final WebauthnProperties webauthnProperties;
   private final JwtAuthenticationFilter jwtAuthenticationFilter;
   private final ObjectMapper objectMapper;
+  private final UserQueryGateway userQueryGateway;
+  private final WebAuthnAuthenticationFilterPostProcessor webauthnAuthenticationFilterPostProcessor;
 
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http, CorsConfigurationSource configurationSource)
@@ -58,8 +64,11 @@ public class SecurityConfig {
                 HttpStatus.FORBIDDEN,
                 "Forbidden")))
         .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-        .webAuthn(webAuthn -> webAuthn.rpName(webauthnProperties.getRpName()).rpId(webauthnProperties.getRpId())
-            .allowedOrigins(webauthnProperties.getOrigins().toArray(new String[0])));
+        .webAuthn(webAuthn -> webAuthn
+            .rpName(webauthnProperties.getRpName())
+            .rpId(webauthnProperties.getRpId())
+            .allowedOrigins(webauthnProperties.getOrigins().toArray(new String[0]))
+            .withObjectPostProcessor(webauthnAuthenticationFilterPostProcessor));
 
     return http.build();
   }
@@ -75,6 +84,16 @@ public class SecurityConfig {
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", configuration);
     return source;
+  }
+
+  @Bean
+  public UserDetailsService userDetailsService() {
+    return username -> userQueryGateway.findByEmail(username)
+        .map(user -> org.springframework.security.core.userdetails.User.withUsername(user.email())
+            .password("")
+            .roles(user.role())
+            .build())
+        .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
   }
 
   private void writeErrorResponse(

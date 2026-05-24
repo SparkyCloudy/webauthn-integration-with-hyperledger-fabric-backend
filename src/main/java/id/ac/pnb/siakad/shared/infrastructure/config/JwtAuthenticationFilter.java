@@ -47,7 +47,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String authority = "ROLE_" + role.toUpperCase(Locale.ROOT);
 
         PreAuthenticatedAuthenticationToken authToken = new PreAuthenticatedAuthenticationToken(
-            claims.get("display_name"),
+            claims.get("email"),
             null,
             Collections.singletonList(new SimpleGrantedAuthority(authority)));
         authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

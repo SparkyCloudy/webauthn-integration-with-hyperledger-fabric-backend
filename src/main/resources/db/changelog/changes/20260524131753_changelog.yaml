@@ -1,0 +1,52 @@
+databaseChangeLog:
+- changeSet:
+    id: 1779628699560-3
+    author: root (generated)
+    changes:
+    - addColumn:
+        columns:
+        - column:
+            name: attestation_client_data_json
+            type: TEXT
+        tableName: user_credentials
+- changeSet:
+    id: 1779628699560-4
+    author: root (generated)
+    changes:
+    - addColumn:
+        columns:
+        - column:
+            name: attestation_object
+            type: TEXT
+        tableName: user_credentials
+- changeSet:
+    id: 1779628699560-5
+    author: root (generated)
+    changes:
+    - addColumn:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+            name: uv_initialized
+            type: BIT
+        tableName: user_credentials
+- changeSet:
+    id: 1779628699560-1
+    author: root (generated)
+    changes:
+    - addDefaultValue:
+        columnDataType: blob(16)
+        columnName: id
+        defaultValueComputed: uuid_to_bin(uuid(), 0)
+        tableName: app_users
+- changeSet:
+    id: 1779628699560-2
+    author: root (generated)
+    changes:
+    - addDefaultValue:
+        columnDataType: blob(16)
+        columnName: id
+        defaultValueComputed: uuid_to_bin(uuid(), 0)
+        tableName: app_users
+
