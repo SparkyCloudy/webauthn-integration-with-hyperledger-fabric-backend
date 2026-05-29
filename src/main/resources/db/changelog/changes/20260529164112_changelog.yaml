@@ -1,0 +1,15 @@
+databaseChangeLog:
+- changeSet:
+    id: 1780072882667-1
+    author: root (generated)
+    changes:
+    - dropColumn:
+        columnName: registrar_id
+        tableName: fabric_ca_configurations
+- changeSet:
+    id: 1780072882667-2
+    author: root (generated)
+    changes:
+    - dropColumn:
+        columnName: registrar_secret_encrypted
+        tableName: fabric_ca_configurations

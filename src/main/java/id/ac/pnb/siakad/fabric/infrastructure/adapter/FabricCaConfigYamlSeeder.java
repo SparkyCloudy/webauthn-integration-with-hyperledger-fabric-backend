@@ -99,14 +99,10 @@ public class FabricCaConfigYamlSeeder implements ApplicationRunner {
       // Dirty checking: Only update and save if the properties have actually changed
       // in the YAML file
       if (!isEqual(entity.getCaUrl(), entry.getCaUrl()) ||
-          !isEqual(entity.getCaName(), entry.getCaName()) ||
-          !isEqual(entity.getRegistrarId(), entry.getRegistrarId()) ||
-          !isEqual(entity.getRegistrarSecretEncrypted(), entry.getRegistrarSecretEncrypted())) {
+          !isEqual(entity.getCaName(), entry.getCaName())) {
 
         entity.setCaUrl(entry.getCaUrl());
         entity.setCaName(entry.getCaName());
-        entity.setRegistrarId(entry.getRegistrarId());
-        entity.setRegistrarSecretEncrypted(entry.getRegistrarSecretEncrypted());
         hasChanged = true;
         log.info("Updating existing Fabric CA Configuration for Organization: {}", entry.getOrganizationId());
       }
@@ -121,8 +117,6 @@ public class FabricCaConfigYamlSeeder implements ApplicationRunner {
       entity.setOrganizationId(entry.getOrganizationId());
       entity.setCaUrl(entry.getCaUrl());
       entity.setCaName(entry.getCaName());
-      entity.setRegistrarId(entry.getRegistrarId());
-      entity.setRegistrarSecretEncrypted(entry.getRegistrarSecretEncrypted());
       hasChanged = true;
       log.info("Seeding new Fabric CA Configuration for Organization: {}", entry.getOrganizationId());
     }
@@ -153,8 +147,6 @@ public class FabricCaConfigYamlSeeder implements ApplicationRunner {
       private String organizationId;
       private String caUrl;
       private String caName;
-      private String registrarId;
-      private String registrarSecretEncrypted;
     }
   }
 }

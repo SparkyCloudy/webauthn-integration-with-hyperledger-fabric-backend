@@ -15,6 +15,4 @@ public class FabricCaConfig {
   private final String organizationId;
   private final String caUrl;
   private final String caName;
-  private final String registrarId;
-  private final String registrarSecretEncrypted;
 }

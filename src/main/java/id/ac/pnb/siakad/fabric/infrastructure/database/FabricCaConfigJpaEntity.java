@@ -34,10 +34,4 @@ public class FabricCaConfigJpaEntity extends AuditableEntity {
 
   @Column(name = "ca_name", nullable = false, length = 64)
   private String caName;
-
-  @Column(name = "registrar_id", nullable = false, length = 64)
-  private String registrarId;
-
-  @Column(name = "registrar_secret_encrypted", nullable = false, length = 512)
-  private String registrarSecretEncrypted;
 }

@@ -1,12 +1,33 @@
-configurations:
-  - organizationId: "org1"
-    caUrl: "https://org1:7054"
-    caName: "ca-org1"
-    registrarId: "org1-registrar"
-    registrarSecretEncrypted: "org1-registrarpw"
+# =============================================================================
+# Hyperledger Fabric CA Configurations - Seeding Template
+# =============================================================================
+#
+# INSTRUCTIONS:
+# 1. Copy this file and save it as "fabric-ca-configs.yml" in the same directory.
+# 2. Modify the "caUrl" and "caName" values to match your running Fabric CA
+#    instances and network topology.
+# 3. Place each organization's signing certificate and private key in the
+#    "config/fabric/registrars/{organizationId}/" directory (e.g. cert.pem / key.pem).
+# 4. On startup, the Spring Boot "FabricCaConfigYamlSeeder" will automatically
+#    parse this file and sync the configurations into the database table
+#    "fabric_ca_configurations".
+#
+# SECURITY NOTICE:
+# - The actual active "fabric-ca-configs.yml" is ignored in your .gitignore.
+# - Keep this example file ("fabric-ca-configs.yml.example") generic and safe.
+# =============================================================================
 
-  - organizationId: "org2"
-    caUrl: "https://org2:7154"
-    caName: "ca-org2"
-    registrarId: "org2-registrar"
-    registrarSecretEncrypted: "org2-registrarpw"
+configurations:
+  # ---------------------------------------------------------------------------
+  # Organization 1
+  # ---------------------------------------------------------------------------
+  - organizationId: "ORG1"
+    caUrl: "https://ca.org1.example.com:7054"      # HTTPS endpoint of ORG1 CA
+    caName: "ca-org1"                             # Internal CA name in the Fabric network
+
+  # ---------------------------------------------------------------------------
+  # Organization 2
+  # ---------------------------------------------------------------------------
+  - organizationId: "ORG2"
+    caUrl: "https://ca.org2.example.com:7054"      # HTTPS endpoint of ORG2 CA
+    caName: "ca-org2"                             # Internal CA name in the Fabric network
