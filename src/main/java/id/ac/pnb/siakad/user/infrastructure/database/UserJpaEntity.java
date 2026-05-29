@@ -3,6 +3,7 @@ package id.ac.pnb.siakad.user.infrastructure.database;
 import java.util.UUID;
 
 import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.Generated;
 import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.UuidGenerator.Style;
 
@@ -29,7 +30,6 @@ public class UserJpaEntity extends AuditableEntity {
 
   @Id
   @UuidGenerator(style = Style.TIME)
-  @ColumnDefault("(uuid_to_bin(uuid(), 0))")
   @Column(name = "id", updatable = false)
   private UUID id;
 

@@ -1,0 +1,242 @@
+databaseChangeLog:
+- changeSet:
+    id: 1779683225535-1
+    author: root (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: fabric_ca_configurationsPK
+            name: id
+            type: BINARY(16)
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: datetime(6)
+        - column:
+            constraints:
+              nullable: false
+            name: ca_name
+            type: VARCHAR(64)
+        - column:
+            constraints:
+              nullable: false
+            name: ca_url
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: organization_id
+            type: VARCHAR(64)
+        - column:
+            constraints:
+              nullable: false
+            name: registrar_id
+            type: VARCHAR(64)
+        - column:
+            constraints:
+              nullable: false
+            name: registrar_secret_encrypted
+            type: VARCHAR(512)
+        - column:
+            name: tls_ca_chain_pem
+            type: TEXT
+        tableName: fabric_ca_configurations
+- changeSet:
+    id: 1779683225535-2
+    author: root (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: fabric_identitiesPK
+            name: id
+            type: BINARY(16)
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: datetime(6)
+        - column:
+            constraints:
+              nullable: false
+            name: encrypted_dek
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: encrypted_private_key
+            type: LONGTEXT
+        - column:
+            constraints:
+              nullable: false
+            name: enrollment_id
+            type: VARCHAR(64)
+        - column:
+            constraints:
+              nullable: false
+            name: organization_id
+            type: VARCHAR(64)
+        - column:
+            constraints:
+              nullable: false
+            name: user_id
+            type: BINARY(16)
+        - column:
+            constraints:
+              nullable: false
+            name: webauthn_credential_id
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: x509_certificate
+            type: LONGTEXT
+        tableName: fabric_identities
+- changeSet:
+    id: 1779683225535-3
+    author: root (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: fabric_registrationsPK
+            name: id
+            type: BINARY(16)
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: datetime(6)
+        - column:
+            constraints:
+              nullable: false
+            name: ca_config_id
+            type: BINARY(16)
+        - column:
+            constraints:
+              nullable: false
+            name: email_retry_count
+            type: INT
+        - column:
+            constraints:
+              nullable: false
+            name: enrollment_id
+            type: VARCHAR(64)
+        - column:
+            name: enrollment_secret_encrypted
+            type: VARCHAR(512)
+        - column:
+            constraints:
+              nullable: false
+            name: role
+            type: VARCHAR(32)
+        - column:
+            constraints:
+              nullable: false
+            name: status
+            type: VARCHAR(32)
+        - column:
+            constraints:
+              nullable: false
+            name: user_id
+            type: BINARY(16)
+        tableName: fabric_registrations
+- changeSet:
+    id: 1779683225535-4
+    author: root (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: outbox_messagesPK
+            name: id
+            type: BINARY(16)
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: datetime(6)
+        - column:
+            constraints:
+              nullable: false
+            name: aggregate_id
+            type: BINARY(16)
+        - column:
+            constraints:
+              nullable: false
+            name: aggregate_type
+            type: VARCHAR(64)
+        - column:
+            name: error_message
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: event_type
+            type: VARCHAR(128)
+        - column:
+            constraints:
+              nullable: false
+            name: payload
+            type: TEXT
+        - column:
+            name: processed_at
+            type: datetime(6)
+        - column:
+            constraints:
+              nullable: false
+            name: retry_count
+            type: INT
+        - column:
+            constraints:
+              nullable: false
+            name: status
+            type: VARCHAR(32)
+        tableName: outbox_messages
+- changeSet:
+    id: 1779683225535-5
+    author: root (generated)
+    changes:
+    - addUniqueConstraint:
+        columnNames: organization_id
+        constraintName: UC_FABRIC_CA_CONFIGURATIONSORGANIZATION_ID_COL
+        tableName: fabric_ca_configurations
+- changeSet:
+    id: 1779683225535-6
+    author: root (generated)
+    changes:
+    - addUniqueConstraint:
+        columnNames: enrollment_id
+        constraintName: UC_FABRIC_IDENTITIESENROLLMENT_ID_COL
+        tableName: fabric_identities
+- changeSet:
+    id: 1779683225535-7
+    author: root (generated)
+    changes:
+    - addUniqueConstraint:
+        columnNames: user_id
+        constraintName: UC_FABRIC_IDENTITIESUSER_ID_COL
+        tableName: fabric_identities
+- changeSet:
+    id: 1779683225535-8
+    author: root (generated)
+    changes:
+    - addUniqueConstraint:
+        columnNames: enrollment_id
+        constraintName: UC_FABRIC_REGISTRATIONSENROLLMENT_ID_COL
+        tableName: fabric_registrations
+
