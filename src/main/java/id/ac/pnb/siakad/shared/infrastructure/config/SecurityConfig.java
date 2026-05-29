@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.config.ObjectPostProcessor;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -17,11 +18,11 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.webauthn.authentication.WebAuthnAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import id.ac.pnb.siakad.auth.infrastructure.adapter.WebAuthnAuthenticationFilterPostProcessor;
 import id.ac.pnb.siakad.shared.api.dto.ErrorResponse;
 import id.ac.pnb.siakad.shared.infrastructure.properties.FrontendProperties;
 import id.ac.pnb.siakad.shared.infrastructure.properties.WebauthnProperties;
@@ -39,7 +40,7 @@ public class SecurityConfig {
   private final JwtAuthenticationFilter jwtAuthenticationFilter;
   private final ObjectMapper objectMapper;
   private final UserQueryGateway userQueryGateway;
-  private final WebAuthnAuthenticationFilterPostProcessor webauthnAuthenticationFilterPostProcessor;
+  private final ObjectPostProcessor<WebAuthnAuthenticationFilter> webauthnAuthenticationFilterPostProcessor;
 
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http, CorsConfigurationSource configurationSource)

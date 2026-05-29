@@ -13,6 +13,7 @@ import id.ac.pnb.siakad.fabric.domain.OutboxRepository;
 import id.ac.pnb.siakad.fabric.domain.model.OutboxMessage;
 import id.ac.pnb.siakad.fabric.infrastructure.database.OutboxJpaRepository;
 import id.ac.pnb.siakad.fabric.infrastructure.mapper.FabricDomainMapper;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 
 @Repository
@@ -21,10 +22,19 @@ public class OutboxRepositoryImpl implements OutboxRepository {
 
   private final OutboxJpaRepository jpaRepository;
   private final FabricDomainMapper mapper;
+  private final ObjectMapper objectMapper;
 
   @Override
   public void save(OutboxMessage message) {
     var jpaEntity = mapper.toJpa(message);
+    if (message.getPayloadObject() != null && (message.getPayload() == null || message.getPayload().isEmpty())) {
+      try {
+        String jsonPayload = objectMapper.writeValueAsString(message.getPayloadObject());
+        jpaEntity.setPayload(jsonPayload);
+      } catch (Exception e) {
+        throw new RuntimeException("Failed to serialize outbox payload object to JSON", e);
+      }
+    }
     jpaRepository.save(jpaEntity);
   }
 

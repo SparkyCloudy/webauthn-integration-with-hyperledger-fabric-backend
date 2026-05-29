@@ -17,6 +17,7 @@ public class OutboxMessage {
   private final UUID aggregateId;
   private final String eventType;
   private final String payload;
+  private final Object payloadObject;
   private String status;
   private int retryCount;
   private String errorMessage;

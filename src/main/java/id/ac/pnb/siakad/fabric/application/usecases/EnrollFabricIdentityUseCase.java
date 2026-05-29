@@ -1,7 +1,5 @@
 package id.ac.pnb.siakad.fabric.application.usecases;
 
-import java.util.UUID;
-
 import id.ac.pnb.siakad.fabric.application.port.FabricCaClientGateway;
 import id.ac.pnb.siakad.fabric.domain.FabricIdentityRepository;
 import id.ac.pnb.siakad.fabric.domain.FabricRegistrationRepository;
@@ -61,7 +59,6 @@ public class EnrollFabricIdentityUseCase {
 
     // 7. Persist the non-custodial wallet FabricIdentity aggregate
     FabricIdentity identity = FabricIdentity.builder()
-        .id(UUID.randomUUID())
         .userId(user.id())
         .enrollmentId(enrollmentId)
         .organizationId(caConfig.getOrganizationId())

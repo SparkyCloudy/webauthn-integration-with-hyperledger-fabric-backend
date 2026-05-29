@@ -1,0 +1,12 @@
+configurations:
+  - organizationId: "org1"
+    caUrl: "https://org1:7054"
+    caName: "ca-org1"
+    registrarId: "org1-registrar"
+    registrarSecretEncrypted: "org1-registrarpw"
+
+  - organizationId: "org2"
+    caUrl: "https://org2:7154"
+    caName: "ca-org2"
+    registrarId: "org2-registrar"
+    registrarSecretEncrypted: "org2-registrarpw"

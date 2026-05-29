@@ -45,3 +45,8 @@ build/
 *.log
 cp.txt
 .envrc
+
+# Fabric CA sensitive config
+config/fabric-ca-configs.yml
+!config/fabric/registrars/README.md
+config/fabric/registrars/**

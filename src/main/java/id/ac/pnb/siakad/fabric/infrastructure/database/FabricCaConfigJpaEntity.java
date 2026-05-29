@@ -40,7 +40,4 @@ public class FabricCaConfigJpaEntity extends AuditableEntity {
 
   @Column(name = "registrar_secret_encrypted", nullable = false, length = 512)
   private String registrarSecretEncrypted;
-
-  @Column(name = "tls_ca_chain_pem", columnDefinition = "TEXT")
-  private String tlsCaChainPem;
 }

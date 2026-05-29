@@ -1,0 +1,9 @@
+databaseChangeLog:
+- changeSet:
+    id: 1780027170242-1
+    author: root (generated)
+    changes:
+    - dropColumn:
+        columnName: tls_ca_chain_pem
+        tableName: fabric_ca_configurations
+

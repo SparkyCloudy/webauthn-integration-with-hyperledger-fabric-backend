@@ -11,6 +11,22 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
+import java.io.InputStream;
+import java.security.KeyStore;
+import java.security.cert.CertificateFactory;
+import javax.net.ssl.TrustManagerFactory;
+import java.net.http.HttpClient;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+
+import java.security.cert.Certificate;
+import java.util.Collection;
+
+import id.ac.pnb.siakad.fabric.infrastructure.security.FabricCaAuthToken;
+import id.ac.pnb.siakad.fabric.infrastructure.security.RegistrarCredential;
+import id.ac.pnb.siakad.fabric.infrastructure.security.RegistrarCredentialStore;
+
 import id.ac.pnb.siakad.fabric.application.exceptions.FabricCaApiException;
 import id.ac.pnb.siakad.fabric.application.port.FabricCaClientGateway;
 import id.ac.pnb.siakad.fabric.domain.model.FabricCaConfig;
@@ -18,45 +34,128 @@ import id.ac.pnb.siakad.shared.application.port.LoggerGateway;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import tools.jackson.databind.ObjectMapper;
 
 @Component
-@RequiredArgsConstructor
 public class FabricCaClientGatewayImpl implements FabricCaClientGateway {
 
+  private static final String REGISTER_PATH = "/api/v1/register";
+
   private final LoggerGateway log;
-  private final RestTemplate restTemplate = new RestTemplate();
+  private final RegistrarCredentialStore registrarCredentialStore;
+  private final ObjectMapper objectMapper;
+  private final RestTemplate restTemplate;
+
+  public FabricCaClientGatewayImpl(
+      LoggerGateway log,
+      RegistrarCredentialStore registrarCredentialStore,
+      ObjectMapper objectMapper) {
+    this.log = log;
+    this.registrarCredentialStore = registrarCredentialStore;
+    this.objectMapper = objectMapper;
+    this.restTemplate = createTlsRestTemplate(log);
+  }
+
+  private RestTemplate createTlsRestTemplate(LoggerGateway log) {
+    try {
+      Resource resource = new ClassPathResource("certs/fabric-ca-bundle.pem");
+      if (!resource.exists()) {
+        log.warn(
+            "TLS Certificate bundle not found at classpath:certs/fabric-ca-bundle.pem. Falling back to default HTTP client (No custom SSL trust).");
+        return new RestTemplate();
+      }
+
+      log.info(
+          "Loading TLS CA certificate bundle from classpath:certs/fabric-ca-bundle.pem to secure Fabric CA HTTPS connections...");
+
+      CertificateFactory cf = CertificateFactory.getInstance("X.509");
+      Collection<? extends Certificate> certs;
+      try (InputStream is = resource.getInputStream()) {
+        certs = cf.generateCertificates(is);
+      }
+
+      KeyStore trustStore = KeyStore.getInstance(KeyStore.getDefaultType());
+      trustStore.load(null, null);
+
+      int index = 1;
+      for (Certificate cert : certs) {
+        trustStore.setCertificateEntry("fabricCa" + index, cert);
+        index++;
+      }
+      log.info("Successfully registered {} TLS CA certificates into the secure truststore!", index - 1);
+
+      TrustManagerFactory tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+      tmf.init(trustStore);
+
+      javax.net.ssl.SSLContext sslContext = javax.net.ssl.SSLContext.getInstance("TLS");
+      sslContext.init(null, tmf.getTrustManagers(), null);
+
+      // Disable strict hostname verification for internal Docker container names
+      javax.net.ssl.SSLParameters sslParameters = new javax.net.ssl.SSLParameters();
+      sslParameters.setEndpointIdentificationAlgorithm(""); // Skips HTTPS hostname check
+
+      HttpClient httpClient = HttpClient.newBuilder()
+          .sslContext(sslContext)
+          .sslParameters(sslParameters)
+          .build();
+
+      JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
+      return new RestTemplate(requestFactory);
+    } catch (Exception e) {
+      log.error("Failed to initialize secure TLS RestTemplate: {}. Falling back to default HTTP client.",
+          e.getMessage(), e);
+      return new RestTemplate();
+    }
+  }
 
   @Override
   public String register(FabricCaConfig config, String enrollmentId, String role, String affiliation) {
-    String registerUrl = config.getCaUrl() + "/api/v1/register";
+    String registerUrl = config.getCaUrl() + REGISTER_PATH;
     log.info("Sending registration request to Fabric CA: {} for ID: {}", registerUrl, enrollmentId);
+
+    // Serialize the body once: the EXACT bytes are both signed into the auth
+    // token and sent as the request body, so the server's reconstructed
+    // signature payload matches byte-for-byte.
+    // The Fabric identity "type" must be one the registrar is authorized for
+    // (hf.Registrar.Roles = [client]). The domain role (student/lecturer/admin)
+    // is NOT the Fabric identity type -- it's carried via affiliation (and can
+    // later be added as an ecert attribute for on-chain ABAC).
+    byte[] jsonBody;
+    try {
+      jsonBody = objectMapper.writeValueAsBytes(new RegisterRequest(enrollmentId, "client", affiliation));
+    } catch (Exception e) {
+      throw new FabricCaApiException("Failed to serialize Fabric CA register request body", e);
+    }
+
+    // Authenticate with this org's registrar identity via a signed Fabric CA token.
+    RegistrarCredential registrar = registrarCredentialStore.get(config.getOrganizationId());
+    String token = FabricCaAuthToken.create(
+        registrar.certPem(), registrar.privateKey(), "POST", REGISTER_PATH, jsonBody);
 
     HttpHeaders headers = new HttpHeaders();
     headers.setContentType(MediaType.APPLICATION_JSON);
-    
-    // Authenticate using the Admin/Registrar credentials via HTTP Basic Auth
-    String auth = config.getRegistrarId() + ":" + config.getRegistrarSecretEncrypted();
-    String base64Auth = Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
-    headers.set("Authorization", "Basic " + base64Auth);
+    headers.set("Authorization", token);
 
-    RegisterRequest payload = new RegisterRequest(enrollmentId, role.toLowerCase(), affiliation);
-    HttpEntity<RegisterRequest> request = new HttpEntity<>(payload, headers);
+    HttpEntity<byte[]> request = new HttpEntity<>(jsonBody, headers);
 
     try {
       ResponseEntity<RegisterResponse> response = restTemplate.exchange(
           registerUrl, HttpMethod.POST, request, RegisterResponse.class);
 
-      if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null && response.getBody().getResult() != null) {
+      if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null
+          && response.getBody().getResult() != null) {
         String secret = response.getBody().getResult().getSecret();
         log.info("Successfully registered ID: {} on Fabric CA.", enrollmentId);
         return secret;
       } else {
         throw new FabricCaApiException("Failed to register identity, status code: " + response.getStatusCode());
       }
+    } catch (FabricCaApiException e) {
+      throw e;
     } catch (Exception e) {
-      log.error("Error communicating with Fabric CA during registration: {}", e.getMessage());
+      log.error("Error communicating with Fabric CA during registration: {} - {}",
+          e.getClass().getName(), e.getMessage(), e);
       throw new FabricCaApiException("Fabric CA connection failed: " + e.getMessage(), e);
     }
   }
@@ -81,7 +180,8 @@ public class FabricCaClientGatewayImpl implements FabricCaClientGateway {
       ResponseEntity<EnrollResponse> response = restTemplate.exchange(
           enrollUrl, HttpMethod.POST, request, EnrollResponse.class);
 
-      if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null && response.getBody().getResult() != null) {
+      if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null
+          && response.getBody().getResult() != null) {
         String signedCert = response.getBody().getResult().getCert();
         log.info("Successfully enrolled ID: {} and retrieved X.509 Certificate.", enrollmentId);
         return signedCert;
@@ -89,7 +189,7 @@ public class FabricCaClientGatewayImpl implements FabricCaClientGateway {
         throw new FabricCaApiException("Failed to enroll identity, status code: " + response.getStatusCode());
       }
     } catch (Exception e) {
-      log.error("Error communicating with Fabric CA during enrollment: {}", e.getMessage());
+      log.error("Error communicating with Fabric CA during enrollment: {}", e.getMessage(), e);
       throw new FabricCaApiException("Fabric CA connection failed: " + e.getMessage(), e);
     }
   }

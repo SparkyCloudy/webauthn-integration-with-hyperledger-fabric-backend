@@ -2,6 +2,7 @@ package id.ac.pnb.siakad.fabric.application.usecases;
 
 import java.util.UUID;
 
+import id.ac.pnb.siakad.fabric.application.dto.EnrollmentEmailPayload;
 import id.ac.pnb.siakad.fabric.application.port.OutboxTriggerGateway;
 import id.ac.pnb.siakad.fabric.domain.FabricRegistrationRepository;
 import id.ac.pnb.siakad.fabric.domain.OutboxRepository;
@@ -36,16 +37,14 @@ public class ResendFabricEnrollmentEmailUseCase {
     } else {
       UserProfile user = userQueryGateway.findById(registration.getUserId());
 
-      String payload = String.format(
-          "{\"email\":\"%s\",\"enrollmentId\":\"%s\",\"enrollmentSecret\":\"%s\"}",
-          user.email(), registration.getEnrollmentId(), registration.getEnrollmentSecretEncrypted());
-
       OutboxMessage newOutbox = OutboxMessage.builder()
-          .id(UUID.randomUUID())
           .aggregateType("FabricRegistration")
           .aggregateId(registration.getId())
           .eventType("EnrollmentCredentialsCreated")
-          .payload(payload)
+          .payloadObject(new EnrollmentEmailPayload(
+              user.email(), 
+              registration.getEnrollmentId(), 
+              registration.getEnrollmentSecretEncrypted()))
           .status("PENDING")
           .retryCount(0)
           .build();

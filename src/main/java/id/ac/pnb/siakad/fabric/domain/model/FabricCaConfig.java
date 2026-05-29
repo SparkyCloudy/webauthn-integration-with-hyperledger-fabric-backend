@@ -17,5 +17,4 @@ public class FabricCaConfig {
   private final String caName;
   private final String registrarId;
   private final String registrarSecretEncrypted;
-  private final String tlsCaChainPem;
 }

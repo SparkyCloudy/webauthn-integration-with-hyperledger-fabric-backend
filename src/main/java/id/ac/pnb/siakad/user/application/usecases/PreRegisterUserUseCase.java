@@ -1,8 +1,10 @@
 package id.ac.pnb.siakad.user.application.usecases;
 
 import id.ac.pnb.siakad.shared.application.UseCase;
+import id.ac.pnb.siakad.shared.application.port.EventPublisher;
 import id.ac.pnb.siakad.shared.application.port.LoggerGateway;
 import id.ac.pnb.siakad.user.application.dto.UserProfile;
+import id.ac.pnb.siakad.user.application.dto.UserPreRegisteredEvent;
 import id.ac.pnb.siakad.user.application.exceptions.UserAlreadyExists;
 import id.ac.pnb.siakad.user.application.exceptions.UserRegistrationFailedException;
 import id.ac.pnb.siakad.user.application.port.UserQueryGateway;
@@ -19,6 +21,7 @@ public class PreRegisterUserUseCase {
   private final LoggerGateway logger;
   private final UserQueryGateway userQueryGateway;
   private final UserRepository userRepository;
+  private final EventPublisher<UserPreRegisteredEvent> eventPublisher;
 
   public UserProfile execute(String email, String role) {
 
@@ -37,8 +40,12 @@ public class PreRegisterUserUseCase {
     var newUser = User.builder().email(userEmail).role(userRole).build();
     userRepository.save(newUser);
 
-    return userQueryGateway.findByEmail(userEmail.value())
+    var profile = userQueryGateway.findByEmail(userEmail.value())
         .orElseThrow(() -> new UserRegistrationFailedException());
 
+    logger.info("Publishing UserPreRegisteredEvent for successfully registered user: {}", profile.email());
+    eventPublisher.publish(new UserPreRegisteredEvent(profile.email(), profile.role()));
+
+    return profile;
   }
 }
