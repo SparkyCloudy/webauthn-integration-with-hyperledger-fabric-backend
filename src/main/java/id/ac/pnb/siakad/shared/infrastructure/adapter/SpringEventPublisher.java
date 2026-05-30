@@ -8,12 +8,12 @@ import lombok.RequiredArgsConstructor;
 
 @Component
 @RequiredArgsConstructor
-public class SpringEventPublisher<T> implements EventPublisher<T> {
+public class SpringEventPublisher implements EventPublisher {
 
   private final ApplicationEventPublisher eventPublisher;
 
   @Override
-  public void publish(T event) {
+  public <T> void publish(T event) {
     eventPublisher.publishEvent(event);
   }
 }
