@@ -12,6 +12,7 @@ import id.ac.pnb.siakad.fabric.domain.model.FabricRegistration;
 import id.ac.pnb.siakad.fabric.domain.model.OutboxMessage;
 import id.ac.pnb.siakad.fabric.domain.service.FabricCaRouter;
 import id.ac.pnb.siakad.shared.application.UseCase;
+import id.ac.pnb.siakad.shared.application.port.PersistenceGateway;
 import id.ac.pnb.siakad.user.application.dto.UserProfile;
 import id.ac.pnb.siakad.user.application.port.UserQueryGateway;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ public class PreRegisterFabricIdentityUseCase {
   private final OutboxRepository outboxRepository;
   private final OutboxTriggerGateway outboxTriggerGateway;
   private final FabricCaRouter fabricCaRouter;
+  private final PersistenceGateway persistenceGateway;
 
   public FabricRegistration execute(String email, String role) {
     UserProfile user = userQueryGateway.findByEmail(email)
@@ -45,31 +47,39 @@ public class PreRegisterFabricIdentityUseCase {
     EnrollmentId enrollmentId = EnrollmentId.generate(email, role);
     String enrollmentSecret = fabricCaClientGateway.register(caConfig, enrollmentId.value(), role, route.affiliation());
 
-    // Write FabricRegistration JpaEntity
-    FabricRegistration registration = FabricRegistration.builder()
-        .userId(user.id())
-        .enrollmentId(enrollmentId.value())
-        .enrollmentSecretEncrypted(enrollmentSecret) // Encrypted temporarily
-        .caConfigId(caConfig.getId())
-        .role(role)
-        .status("PENDING_EMAIL")
-        .emailRetryCount(0)
-        .build();
+    // Persist the registration and outbox message atomically. REQUIRES_NEW
+    // because this use case runs inside an AFTER_COMMIT event callback, where a
+    // plain (REQUIRED) transaction would join the already-committed originating
+    // transaction and silently fail to persist.
+    FabricRegistration registration = persistenceGateway.doInNewTransaction(() -> {
+      FabricRegistration reg = FabricRegistration.builder()
+          .userId(user.id())
+          .enrollmentId(enrollmentId.value())
+          .enrollmentSecretEncrypted(enrollmentSecret) // Encrypted temporarily
+          .caConfigId(caConfig.getId())
+          .role(role)
+          .status("PENDING_EMAIL")
+          .emailRetryCount(0)
+          .build();
 
-    registrationRepository.save(registration);
+      registrationRepository.save(reg);
 
-    OutboxMessage outbox = OutboxMessage.builder()
-        .aggregateType("FabricRegistration")
-        .aggregateId(registration.getUserId())
-        .eventType("EnrollmentCredentialsCreated")
-        .payloadObject(new EnrollmentEmailPayload(email, enrollmentId.value(), enrollmentSecret))
-        .status("PENDING")
-        .retryCount(0)
-        .build();
+      OutboxMessage outbox = OutboxMessage.builder()
+          .aggregateType("FabricRegistration")
+          .aggregateId(reg.getUserId())
+          .eventType("EnrollmentCredentialsCreated")
+          .payloadObject(new EnrollmentEmailPayload(email, enrollmentId.value(), enrollmentSecret))
+          .status("PENDING")
+          .retryCount(0)
+          .build();
 
-    outboxRepository.save(outbox);
+      outboxRepository.save(outbox);
 
-    // Awaken outbox scheduler to process the message immediately
+      return reg;
+    });
+
+    // Awaken outbox scheduler strictly AFTER the database transaction commits
+    // successfully!
     outboxTriggerGateway.trigger();
 
     return registration;

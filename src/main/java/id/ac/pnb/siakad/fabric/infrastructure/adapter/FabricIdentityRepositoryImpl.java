@@ -3,16 +3,18 @@ package id.ac.pnb.siakad.fabric.infrastructure.adapter;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Service;
 
 import id.ac.pnb.siakad.fabric.domain.FabricIdentityRepository;
 import id.ac.pnb.siakad.fabric.domain.model.FabricIdentity;
 import id.ac.pnb.siakad.fabric.infrastructure.database.FabricIdentityJpaRepository;
 import id.ac.pnb.siakad.fabric.infrastructure.mapper.FabricDomainMapper;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
-@Repository
+@Service
 @RequiredArgsConstructor
+@Transactional
 public class FabricIdentityRepositoryImpl implements FabricIdentityRepository {
 
   private final FabricIdentityJpaRepository jpaRepository;

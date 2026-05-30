@@ -7,17 +7,19 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Service;
 
 import id.ac.pnb.siakad.fabric.domain.OutboxRepository;
 import id.ac.pnb.siakad.fabric.domain.model.OutboxMessage;
 import id.ac.pnb.siakad.fabric.infrastructure.database.OutboxJpaRepository;
 import id.ac.pnb.siakad.fabric.infrastructure.mapper.FabricDomainMapper;
-import tools.jackson.databind.ObjectMapper;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import tools.jackson.databind.ObjectMapper;
 
-@Repository
+@Service
 @RequiredArgsConstructor
+@Transactional
 public class OutboxRepositoryImpl implements OutboxRepository {
 
   private final OutboxJpaRepository jpaRepository;

@@ -1,7 +1,8 @@
 package id.ac.pnb.siakad.fabric.infrastructure.adapter;
 
-import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import id.ac.pnb.siakad.fabric.application.usecases.PreRegisterFabricIdentityUseCase;
 import id.ac.pnb.siakad.shared.application.port.LoggerGateway;
@@ -15,8 +16,7 @@ public class FabricRegistrationEventListener {
   private final PreRegisterFabricIdentityUseCase preRegisterFabricIdentityUseCase;
   private final LoggerGateway log;
 
-  // Runs immediately and synchronously upon event publication
-  @EventListener
+  @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
   public void onUserPreRegistered(UserPreRegisteredEvent event) {
     log.info("Domain event received: UserPreRegisteredEvent for {}. Commencing automated Fabric CA registration...",
         event.email());

@@ -3,7 +3,7 @@ package id.ac.pnb.siakad.fabric.infrastructure.adapter;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Service;
 
 import id.ac.pnb.siakad.fabric.domain.FabricRegistrationRepository;
 import id.ac.pnb.siakad.fabric.domain.model.FabricCaConfig;
@@ -11,10 +11,12 @@ import id.ac.pnb.siakad.fabric.domain.model.FabricRegistration;
 import id.ac.pnb.siakad.fabric.infrastructure.database.FabricCaConfigJpaRepository;
 import id.ac.pnb.siakad.fabric.infrastructure.database.FabricRegistrationJpaRepository;
 import id.ac.pnb.siakad.fabric.infrastructure.mapper.FabricDomainMapper;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
-@Repository
+@Service
 @RequiredArgsConstructor
+@Transactional
 public class FabricRegistrationRepositoryImpl implements FabricRegistrationRepository {
 
   private final FabricRegistrationJpaRepository registrationJpaRepository;
