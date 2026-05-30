@@ -8,18 +8,19 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
 
 import id.ac.pnb.siakad.fabric.application.port.EmailSenderGateway;
-import id.ac.pnb.siakad.fabric.domain.FabricRegistrationRepository;
 import id.ac.pnb.siakad.fabric.application.port.OutboxTriggerGateway;
+import id.ac.pnb.siakad.fabric.domain.FabricRegistrationRepository;
 import id.ac.pnb.siakad.fabric.domain.OutboxRepository;
 import id.ac.pnb.siakad.fabric.domain.model.OutboxMessage;
 import id.ac.pnb.siakad.shared.application.port.LoggerGateway;
+import id.ac.pnb.siakad.shared.application.port.PersistenceGateway;
+import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.ObjectMapper;
 
 @Component
+@RequiredArgsConstructor
 public class OutboxScheduler implements OutboxTriggerGateway {
 
   private final OutboxRepository outboxRepository;
@@ -27,7 +28,7 @@ public class OutboxScheduler implements OutboxTriggerGateway {
   private final EmailSenderGateway emailSenderGateway;
   private final LoggerGateway log;
   private final ObjectMapper objectMapper;
-  private final TransactionTemplate transactionTemplate;
+  private final PersistenceGateway persistenceGateway;
 
   // The Sleep/Wakeup State: false = sleeping (zero database queries)
   private final AtomicBoolean active = new AtomicBoolean(false);
@@ -35,21 +36,6 @@ public class OutboxScheduler implements OutboxTriggerGateway {
   // Concurrency Guard: ensures only one worker thread runs the outbox processing
   // loop at a time
   private final AtomicBoolean processing = new AtomicBoolean(false);
-
-  public OutboxScheduler(
-      OutboxRepository outboxRepository,
-      FabricRegistrationRepository registrationRepository,
-      EmailSenderGateway emailSenderGateway,
-      LoggerGateway log,
-      ObjectMapper objectMapper,
-      PlatformTransactionManager transactionManager) {
-    this.outboxRepository = outboxRepository;
-    this.registrationRepository = registrationRepository;
-    this.emailSenderGateway = emailSenderGateway;
-    this.log = log;
-    this.objectMapper = objectMapper;
-    this.transactionTemplate = new TransactionTemplate(transactionManager);
-  }
 
   @Override
   public void trigger() {
@@ -90,7 +76,7 @@ public class OutboxScheduler implements OutboxTriggerGateway {
       log.info("Processing {} active outbox messages...", pendingMessages.size());
 
       // 4. Open transaction context to commit the processing updates
-      transactionTemplate.execute(status -> {
+      persistenceGateway.doInTransaction(() -> {
         // Collect IDs to lock
         List<UUID> ids = pendingMessages.stream()
             .map(OutboxMessage::getId)
@@ -147,7 +133,6 @@ public class OutboxScheduler implements OutboxTriggerGateway {
             outboxRepository.save(message);
           }
         }
-        return null;
       });
 
     } finally {
