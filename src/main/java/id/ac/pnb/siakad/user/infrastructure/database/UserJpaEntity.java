@@ -2,8 +2,6 @@ package id.ac.pnb.siakad.user.infrastructure.database;
 
 import java.util.UUID;
 
-import org.hibernate.annotations.ColumnDefault;
-import org.hibernate.annotations.Generated;
 import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.UuidGenerator.Style;
 
