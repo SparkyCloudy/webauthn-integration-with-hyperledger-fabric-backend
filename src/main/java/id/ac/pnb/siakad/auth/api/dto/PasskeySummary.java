@@ -7,5 +7,6 @@ public record PasskeySummary(
     String device_label,
     Instant created_at,
     Instant last_used_at,
-    boolean is_current_device
+    boolean is_current_device,
+    String aaguid
 ) {}

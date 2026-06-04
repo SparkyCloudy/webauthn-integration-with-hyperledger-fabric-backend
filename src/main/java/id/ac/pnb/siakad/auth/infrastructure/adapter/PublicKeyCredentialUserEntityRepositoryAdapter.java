@@ -11,15 +11,13 @@ import org.springframework.stereotype.Component;
 
 import id.ac.pnb.siakad.user.application.dto.UserProfile;
 import id.ac.pnb.siakad.user.application.port.UserQueryGateway;
+import lombok.RequiredArgsConstructor;
 
 @Component
+@RequiredArgsConstructor
 public class PublicKeyCredentialUserEntityRepositoryAdapter implements PublicKeyCredentialUserEntityRepository {
 
   private final UserQueryGateway userQueryGateway;
-
-  public PublicKeyCredentialUserEntityRepositoryAdapter(UserQueryGateway userQueryGateway) {
-    this.userQueryGateway = userQueryGateway;
-  }
 
   @Override
   public PublicKeyCredentialUserEntity findByUsername(String username) {

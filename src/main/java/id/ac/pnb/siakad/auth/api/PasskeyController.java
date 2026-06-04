@@ -16,6 +16,7 @@ import id.ac.pnb.siakad.auth.infrastructure.database.UserCredentialJpaEntity;
 import id.ac.pnb.siakad.auth.infrastructure.database.UserCredentialJpaRepository;
 import id.ac.pnb.siakad.shared.application.exception.ForbiddenException;
 import id.ac.pnb.siakad.shared.application.exception.BadRequestException;
+import id.ac.pnb.siakad.shared.application.port.AaguidProvider;
 import id.ac.pnb.siakad.user.application.dto.UserProfile;
 import id.ac.pnb.siakad.user.application.port.UserQueryGateway;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,6 +32,7 @@ public class PasskeyController {
   private final UserCredentialJpaRepository credentialRepository;
   private final UserQueryGateway userQueryGateway;
   private final JwtGateway jwtGateway;
+  private final AaguidProvider aaguidProvider;
 
   @GetMapping
   public ResponseEntity<List<PasskeySummary>> getPasskeys(Principal principal, HttpServletRequest request) {
@@ -38,12 +40,20 @@ public class PasskeyController {
     String currentCredentialId = getAuthCredentialIdFromRequest(request);
 
     List<PasskeySummary> summaries = credentialRepository.findByUserId(user.id()).stream()
-        .map(entity -> new PasskeySummary(
-            entity.getCredentialId(),
-            entity.getLabel() != null ? entity.getLabel() : "Unnamed Authenticator",
-            entity.getCreatedAt(),
-            entity.getLastUsed(),
-            entity.getCredentialId().equals(currentCredentialId)))
+        .map(entity -> {
+          String aaguid = aaguidProvider.extractAaguid(entity.getAttestationObject());
+          String label = entity.getLabel();
+          if (label == null || label.isBlank() || "Unnamed Authenticator".equalsIgnoreCase(label)) {
+            label = aaguid != null ? aaguidProvider.getDeviceName(aaguid) : "Unnamed Authenticator";
+          }
+          return new PasskeySummary(
+              entity.getCredentialId(),
+              label,
+              entity.getCreatedAt(),
+              entity.getLastUsed(),
+              entity.getCredentialId().equals(currentCredentialId),
+              aaguid);
+        })
         .collect(Collectors.toList());
 
     return ResponseEntity.ok(summaries);

@@ -15,17 +15,16 @@ import com.webauthn4j.util.Base64UrlUtil;
 import id.ac.pnb.siakad.auth.infrastructure.database.UserCredentialJpaEntity;
 import id.ac.pnb.siakad.auth.infrastructure.database.UserCredentialJpaRepository;
 import id.ac.pnb.siakad.auth.infrastructure.mapper.UserCredentialMapper;
+import id.ac.pnb.siakad.shared.application.port.AaguidProvider;
+import lombok.RequiredArgsConstructor;
 
 @Component
+@RequiredArgsConstructor
 public class UserCredentialRepositoryAdapter implements UserCredentialRepository {
 
   private final UserCredentialJpaRepository jpaRepository;
   private final UserCredentialMapper userCredentialMapper;
-
-  public UserCredentialRepositoryAdapter(UserCredentialJpaRepository jpaRepository, UserCredentialMapper userCredentialMapper) {
-    this.jpaRepository = jpaRepository;
-    this.userCredentialMapper = userCredentialMapper;
-  }
+  private final AaguidProvider aaguidProvider;
 
   @Override
   public void save(CredentialRecord record) {
@@ -36,6 +35,16 @@ public class UserCredentialRepositoryAdapter implements UserCredentialRepository
     // Update entity properties using mapper
     UserCredentialJpaEntity updated = userCredentialMapper.toJpa(record);
     updated.setCreatedAt(entity.getCreatedAt()); // Preserve creation timestamp
+
+    // If the label is unnamed or missing, dynamically resolve the friendly name
+    // from the AAGUID
+    if (updated.getLabel() == null || updated.getLabel().isBlank()
+        || "Unnamed Authenticator".equalsIgnoreCase(updated.getLabel())) {
+      String aaguid = aaguidProvider.extractAaguid(updated.getAttestationObject());
+      if (aaguid != null) {
+        updated.setLabel(aaguidProvider.getDeviceName(aaguid));
+      }
+    }
 
     jpaRepository.save(updated);
   }
