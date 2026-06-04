@@ -49,8 +49,9 @@ public class SecurityConfig {
         .cors(cors -> cors.configurationSource(configurationSource))
         .csrf(csrf -> csrf.disable())
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .formLogin(formLogin -> formLogin.disable())
         .authorizeHttpRequests(authorize -> authorize
-            .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+            .requestMatchers("/v3/api-docs/**", "/swagger-ui", "/swagger-ui/**", "/swagger-ui.html").permitAll()
             .requestMatchers(HttpMethod.GET, "/.well-known/webauthn").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/auth/google", "/api/auth/refresh").permitAll()
             .requestMatchers("/api/admin/**").hasRole("ADMIN")
