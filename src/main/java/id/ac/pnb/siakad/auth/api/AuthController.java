@@ -37,13 +37,18 @@ public class AuthController {
 
     AuthTokens tokens = googleLoginUseCase.execute(request);
 
-    ResponseCookie refreshCookie = ResponseCookie.from("refresh_token", tokens.refresh())
+    ResponseCookie.ResponseCookieBuilder cookieBuilder = ResponseCookie.from("refresh_token", tokens.refresh())
         .httpOnly(true)
-        .secure(true)
+        .secure(jwtProperties.isCookieSecure())
         .path("/")
         .maxAge(jwtProperties.getRefreshTokenExpiration())
-        .sameSite("Lax")
-        .build();
+        .sameSite(jwtProperties.getCookieSameSite());
+
+    if (jwtProperties.getCookieDomain() != null && !jwtProperties.getCookieDomain().isBlank()) {
+      cookieBuilder.domain(jwtProperties.getCookieDomain());
+    }
+
+    ResponseCookie refreshCookie = cookieBuilder.build();
 
     return ResponseEntity.ok()
         .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())

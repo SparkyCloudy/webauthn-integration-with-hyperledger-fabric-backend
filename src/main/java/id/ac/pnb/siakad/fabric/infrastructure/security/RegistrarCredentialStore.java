@@ -32,8 +32,26 @@ import id.ac.pnb.siakad.shared.application.port.LoggerGateway;
  *     ...
  * </pre>
  *
- * The private key is held in memory only (custodial): it must be usable
- * server-side, unattended, to sign {@code /register} auth tokens.
+ * <p>
+ * <strong>Design Note & Security Considerations:</strong>
+ * Credentials are stored in-memory using a {@link ConcurrentHashMap}. Since
+ * this class is loaded at startup and subsequent operations are read-only, this
+ * structure is safe and highly performant.
+ * Storing private keys in JVM memory does expose them to heap inspection (e.g.
+ * heap dumps). Using
+ * an in-memory {@link java.security.KeyStore} provides no security benefit over
+ * a map since both
+ * live in the JVM heap. For production deployments with strict security
+ * requirements:
+ * <ul>
+ * <li>Ensure files are not stored on persistent volumes (use temporary
+ * in-memory mounts like tmpfs).</li>
+ * <li>To completely isolate private keys from the JVM memory space, refactor
+ * this class to delegate
+ * signing operations to a Hardware Security Module (HSM) via SunPKCS11 or a
+ * Cloud Key Management
+ * Service (KMS).</li>
+ * </ul>
  */
 @Component
 public class RegistrarCredentialStore {
@@ -44,6 +62,8 @@ public class RegistrarCredentialStore {
     }
   }
 
+  // TODO: Refactor to support Hardware Security Module (HSM) or KMS provider to
+  // isolate private keys from the JVM heap
   private final Map<String, RegistrarCredential> credentials = new ConcurrentHashMap<>();
   private final LoggerGateway log;
 
