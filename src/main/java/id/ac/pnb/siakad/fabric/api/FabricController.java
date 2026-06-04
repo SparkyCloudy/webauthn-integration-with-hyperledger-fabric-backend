@@ -76,6 +76,9 @@ public class FabricController {
     return ResponseEntity.ok(response);
   }
 
+  // TODO: Future multi-device wallet support:
+  // To allow adding backup passkeys to an existing wallet, add an endpoint like
+  // POST /wallet/bind-credential to allow uploading a new DEK encrypted under a new device's KEK.
   @PostMapping("/enroll")
   public ResponseEntity<ApiResponse<FabricWalletResponse>> enroll(
       Principal principal,

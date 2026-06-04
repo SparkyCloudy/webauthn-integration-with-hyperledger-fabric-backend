@@ -36,6 +36,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 @Component
 public class FabricCaClientGatewayImpl implements FabricCaClientGateway {
@@ -235,6 +236,7 @@ public class FabricCaClientGatewayImpl implements FabricCaClientGateway {
   @Getter
   @Setter
   public static class EnrollResult {
+    @JsonProperty("Cert")
     private String cert;
   }
 }

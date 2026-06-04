@@ -44,6 +44,11 @@ public class FabricIdentityJpaEntity extends AuditableEntity {
   @Column(name = "encrypted_dek", nullable = false, columnDefinition = "TEXT")
   private String encryptedDek;
 
+  // TODO: Future multi-device wallet support:
+  // Currently, each Fabric identity is bound to a single WebAuthn credential ID.
+  // To allow multiple passkeys to sign/decrypt the wallet, migrate this mapping
+  // to a separate table (e.g. fabric_identity_credentials) linking multiple
+  // encrypted DEKs (each encrypted with a different device's KEK) to their credential IDs.
   @Column(name = "webauthn_credential_id", nullable = false, length = 255)
   private String webauthnCredentialId;
 }
