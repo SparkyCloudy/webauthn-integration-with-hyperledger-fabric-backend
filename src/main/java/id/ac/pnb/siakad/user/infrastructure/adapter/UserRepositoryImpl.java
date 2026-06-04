@@ -9,12 +9,10 @@ import id.ac.pnb.siakad.user.domain.User;
 import id.ac.pnb.siakad.user.domain.UserRepository;
 import id.ac.pnb.siakad.user.infrastructure.database.UserJpaRepository;
 import id.ac.pnb.siakad.user.infrastructure.mapper.UserMapper;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
 class UserRepositoryImpl implements UserRepository {
 
   private final LoggerGateway logger;

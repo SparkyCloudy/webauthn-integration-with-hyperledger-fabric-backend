@@ -90,6 +90,9 @@ jwt:
   public-key-path: ${BACKEND_JWT_PUBLIC_KEY}
   access-token-expiration: ${BACKEND_JWT_ACCESS_TOKEN_EXPIRATION:15m}
   refresh-token-expiration: ${BACKEND_JWT_REFRESH_TOKEN_EXPIRATION:7d}
+  cookie-domain: ${BACKEND_JWT_COOKIE_DOMAIN:}
+  cookie-secure: ${BACKEND_JWT_COOKIE_SECURE:true}
+  cookie-same-site: ${BACKEND_JWT_COOKIE_SAME_SITE:Lax}
 
 webauthn:
   # =============================================================================

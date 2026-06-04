@@ -9,12 +9,10 @@ import id.ac.pnb.siakad.fabric.domain.FabricIdentityRepository;
 import id.ac.pnb.siakad.fabric.domain.model.FabricIdentity;
 import id.ac.pnb.siakad.fabric.infrastructure.database.FabricIdentityJpaRepository;
 import id.ac.pnb.siakad.fabric.infrastructure.mapper.FabricDomainMapper;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
 public class FabricIdentityRepositoryImpl implements FabricIdentityRepository {
 
   private final FabricIdentityJpaRepository jpaRepository;

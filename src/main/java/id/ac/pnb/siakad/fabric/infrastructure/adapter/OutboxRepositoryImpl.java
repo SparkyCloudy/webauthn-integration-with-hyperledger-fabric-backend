@@ -13,13 +13,11 @@ import id.ac.pnb.siakad.fabric.domain.OutboxRepository;
 import id.ac.pnb.siakad.fabric.domain.model.OutboxMessage;
 import id.ac.pnb.siakad.fabric.infrastructure.database.OutboxJpaRepository;
 import id.ac.pnb.siakad.fabric.infrastructure.mapper.FabricDomainMapper;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
 public class OutboxRepositoryImpl implements OutboxRepository {
 
   private final OutboxJpaRepository jpaRepository;
