@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import id.ac.pnb.siakad.auth.api.dto.AuthResponse;
 import id.ac.pnb.siakad.auth.application.port.JwtGateway;
+import id.ac.pnb.siakad.fabric.application.port.FabricWalletQueryGateway;
 import id.ac.pnb.siakad.shared.infrastructure.properties.JwtProperties;
 import id.ac.pnb.siakad.user.application.dto.UserProfile;
 import id.ac.pnb.siakad.user.application.port.UserQueryGateway;
@@ -31,6 +32,7 @@ public class WebAuthnSuccessHandler implements AuthenticationSuccessHandler {
   private final JwtGateway jwtGateway;
   private final ObjectMapper objectMapper;
   private final JwtProperties jwtProperties;
+  private final FabricWalletQueryGateway fabricWalletQueryGateway;
 
   @Override
   public void onAuthenticationSuccess(
@@ -47,17 +49,30 @@ public class WebAuthnSuccessHandler implements AuthenticationSuccessHandler {
     claims.put("display_name", profile.displayName());
     claims.put("picture", profile.picture());
     claims.put("role", profile.role());
+    
+    boolean isEnrollmentCompleted = fabricWalletQueryGateway.findWalletByUserId(profile.id()).isPresent();
+    claims.put("is_enrollment_completed", isEnrollmentCompleted);
+
+    String authCredentialId = (String) request.getAttribute("webauthn_credential_id");
+    if (authCredentialId != null) {
+      claims.put("auth_credential_id", authCredentialId);
+    }
 
     String accessToken = jwtGateway.generateAccessToken(claims, profile.id().toString());
     String refreshToken = jwtGateway.generateRefreshToken(claims, profile.id().toString());
 
-    ResponseCookie refreshCookie = ResponseCookie.from("refresh_token", refreshToken)
+    ResponseCookie.ResponseCookieBuilder cookieBuilder = ResponseCookie.from("refresh_token", refreshToken)
         .httpOnly(true)
-        .secure(true) // HTTPS
+        .secure(jwtProperties.isCookieSecure())
         .path("/")
         .maxAge(jwtProperties.getRefreshTokenExpiration())
-        .sameSite("Lax")
-        .build();
+        .sameSite(jwtProperties.getCookieSameSite());
+
+    if (jwtProperties.getCookieDomain() != null && !jwtProperties.getCookieDomain().isBlank()) {
+      cookieBuilder.domain(jwtProperties.getCookieDomain());
+    }
+
+    ResponseCookie refreshCookie = cookieBuilder.build();
 
     response.setStatus(HttpServletResponse.SC_OK);
     response.setHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());

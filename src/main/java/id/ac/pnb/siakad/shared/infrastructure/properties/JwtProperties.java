@@ -15,4 +15,7 @@ public class JwtProperties {
   private String publicKeyPath;
   private Duration accessTokenExpiration;
   private Duration refreshTokenExpiration;
+  private String cookieDomain;
+  private boolean cookieSecure = true;
+  private String cookieSameSite = "Lax";
 }

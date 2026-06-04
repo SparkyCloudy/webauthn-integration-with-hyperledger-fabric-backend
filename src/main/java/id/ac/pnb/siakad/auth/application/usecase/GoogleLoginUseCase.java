@@ -8,6 +8,7 @@ import id.ac.pnb.siakad.auth.application.dto.AuthTokens;
 import id.ac.pnb.siakad.auth.application.dto.GoogleProfile;
 import id.ac.pnb.siakad.auth.application.port.GoogleTokenGateway;
 import id.ac.pnb.siakad.auth.application.port.JwtGateway;
+import id.ac.pnb.siakad.fabric.application.port.FabricWalletQueryGateway;
 import id.ac.pnb.siakad.shared.application.UseCase;
 import id.ac.pnb.siakad.shared.application.exception.ForbiddenException;
 import id.ac.pnb.siakad.shared.application.port.LoggerGateway;
@@ -23,6 +24,7 @@ public class GoogleLoginUseCase {
   private final GoogleTokenGateway googleTokenGateway;
   private final UserQueryGateway userQueryGateway;
   private final JwtGateway jwtGateway;
+  private final FabricWalletQueryGateway fabricWalletQueryGateway;
 
   public AuthTokens execute(GoogleLoginRequest request) {
     log.info("Executing Google Login Use Case");
@@ -48,6 +50,9 @@ public class GoogleLoginUseCase {
     claims.put("display_name", profile.displayName());
     claims.put("picture", profile.picture());
     claims.put("role", profile.role());
+
+    boolean isEnrollmentCompleted = fabricWalletQueryGateway.findWalletByUserId(profile.id()).isPresent();
+    claims.put("is_enrollment_completed", isEnrollmentCompleted);
 
     return claims;
   }
