@@ -42,6 +42,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public class FabricCaClientGatewayImpl implements FabricCaClientGateway {
 
   private static final String REGISTER_PATH = "/api/v1/register";
+  private static final String ENROLL_PATH = "/api/v1/enroll";
 
   private final LoggerGateway log;
   private final RegistrarCredentialStore registrarCredentialStore;
@@ -163,7 +164,7 @@ public class FabricCaClientGatewayImpl implements FabricCaClientGateway {
 
   @Override
   public String enroll(FabricCaConfig config, String enrollmentId, String enrollmentSecret, String csrPem) {
-    String enrollUrl = config.getCaUrl() + "/api/v1/enroll";
+    String enrollUrl = config.getCaUrl() + ENROLL_PATH;
     log.info("Sending enrollment CSR request to Fabric CA: {} for ID: {}", enrollUrl, enrollmentId);
 
     HttpHeaders headers = new HttpHeaders();
