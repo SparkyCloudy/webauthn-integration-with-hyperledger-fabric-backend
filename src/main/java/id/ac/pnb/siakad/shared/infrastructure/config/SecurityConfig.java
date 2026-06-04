@@ -51,8 +51,8 @@ public class SecurityConfig {
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(authorize -> authorize
             .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-            .requestMatchers(HttpMethod.POST, "/api/auth/google", "/api/auth/refresh")
-            .permitAll()
+            .requestMatchers(HttpMethod.GET, "/.well-known/webauthn").permitAll()
+            .requestMatchers(HttpMethod.POST, "/api/auth/google", "/api/auth/refresh").permitAll()
             .requestMatchers("/api/admin/**").hasRole("ADMIN")
             .anyRequest().authenticated())
         .exceptionHandling(exception -> exception
@@ -68,7 +68,7 @@ public class SecurityConfig {
         .webAuthn(webAuthn -> webAuthn
             .rpName(webauthnProperties.getRpName())
             .rpId(webauthnProperties.getRpId())
-            .allowedOrigins(webauthnProperties.getOrigins().toArray(new String[0]))
+            .allowedOrigins(getCleanWebAuthnOrigins().toArray(new String[0]))
             .withObjectPostProcessor(webauthnAuthenticationFilterPostProcessor));
 
     return http.build();
@@ -78,13 +78,31 @@ public class SecurityConfig {
   @Bean
   public CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration configuration = new CorsConfiguration();
-    configuration.setAllowedOrigins(frontendProperties.getUrl());
+    configuration.setAllowedOrigins(getCleanFrontendUrls());
     configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
     configuration.setAllowedHeaders(Arrays.asList("*"));
     configuration.setAllowCredentials(true);
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", configuration);
     return source;
+  }
+
+  private List<String> getCleanFrontendUrls() {
+    if (frontendProperties.getUrl() == null) {
+      return List.of();
+    }
+    return frontendProperties.getUrl().stream()
+        .map(url -> url.endsWith("/") ? url.substring(0, url.length() - 1) : url)
+        .toList();
+  }
+
+  private List<String> getCleanWebAuthnOrigins() {
+    if (webauthnProperties.getOrigins() == null) {
+      return List.of();
+    }
+    return webauthnProperties.getOrigins().stream()
+        .map(url -> url.endsWith("/") ? url.substring(0, url.length() - 1) : url)
+        .toList();
   }
 
   @Bean
