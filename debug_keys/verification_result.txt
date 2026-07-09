@@ -1,0 +1,3 @@
+Java verification of proposal signature: true
+Protobuf re-serialized bytes match original signed bytes: true
+Original bytes length: 1228, Re-serialized length: 1228
