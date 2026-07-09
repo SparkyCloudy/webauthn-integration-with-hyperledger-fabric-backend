@@ -53,4 +53,9 @@ public class User {
   public boolean hasEnrolled() {
     return enrollmentStatus == UserEnrollmentStatus.ENROLLED;
   }
+
+  public void updateProfile(UserDisplayName displayName, String picture) {
+    this.displayName = displayName;
+    this.picture = picture;
+  }
 }

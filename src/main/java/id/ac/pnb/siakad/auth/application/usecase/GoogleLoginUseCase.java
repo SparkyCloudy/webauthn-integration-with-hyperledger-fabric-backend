@@ -6,6 +6,7 @@ import java.util.Map;
 import id.ac.pnb.siakad.auth.api.dto.GoogleLoginRequest;
 import id.ac.pnb.siakad.auth.application.dto.AuthTokens;
 import id.ac.pnb.siakad.auth.application.dto.GoogleProfile;
+import id.ac.pnb.siakad.auth.application.port.AuthUserGateway;
 import id.ac.pnb.siakad.auth.application.port.GoogleTokenGateway;
 import id.ac.pnb.siakad.auth.application.port.JwtGateway;
 import id.ac.pnb.siakad.fabric.application.port.FabricWalletQueryGateway;
@@ -25,6 +26,7 @@ public class GoogleLoginUseCase {
   private final UserQueryGateway userQueryGateway;
   private final JwtGateway jwtGateway;
   private final FabricWalletQueryGateway fabricWalletQueryGateway;
+  private final AuthUserGateway authUserGateway;
 
   public AuthTokens execute(GoogleLoginRequest request) {
     log.info("Executing Google Login Use Case");
@@ -34,11 +36,23 @@ public class GoogleLoginUseCase {
         .orElseThrow(() -> new ForbiddenException("User with email " +
             profile.email() + " is not registered"));
 
-    Map<String, Object> claims = createClaims(userProfile);
-    String accessToken = jwtGateway.generateAccessToken(claims, userProfile.id().toString());
-    String refreshToken = jwtGateway.generateRefreshToken(claims, userProfile.id().toString());
+    // Sync displayName and picture to the database
+    authUserGateway.updateProfile(userProfile.id(), profile.displayName(), profile.picture());
 
-    log.info("Google Login successful for email: {}", userProfile.email());
+    // Create an updated user profile representing the saved state
+    UserProfile updatedUserProfile = new UserProfile(
+        userProfile.id(),
+        userProfile.email(),
+        profile.displayName(),
+        profile.picture(),
+        userProfile.role()
+    );
+
+    Map<String, Object> claims = createClaims(updatedUserProfile);
+    String accessToken = jwtGateway.generateAccessToken(claims, updatedUserProfile.id().toString());
+    String refreshToken = jwtGateway.generateRefreshToken(claims, updatedUserProfile.id().toString());
+
+    log.info("Google Login successful for email: {}", updatedUserProfile.email());
 
     return new AuthTokens(accessToken, refreshToken);
   }
