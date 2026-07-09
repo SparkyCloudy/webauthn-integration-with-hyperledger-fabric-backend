@@ -73,12 +73,14 @@ public class FabricCaConfigYamlSeeder implements ApplicationRunner {
       FabricCaYamlWrapper wrapper = yaml.load(ios);
 
       if (wrapper != null && wrapper.getConfigurations() != null) {
+        log.info("Synchronizing Fabric CA configurations with database...");
+
         for (var entry : wrapper.getConfigurations()) {
           upsertConfiguration(entry);
         }
         log.info("Fabric CA database seeding completed successfully.");
       }
-      
+
       // Update ONLY upon successful transaction completion!
       lastModifiedTime = currentModifiedTime;
     } catch (Exception e) {
@@ -88,50 +90,31 @@ public class FabricCaConfigYamlSeeder implements ApplicationRunner {
   }
 
   private void upsertConfiguration(FabricCaYamlWrapper.YamlConfigEntry entry) {
-    var existingOpt = caConfigJpaRepository.findByOrganizationId(entry.getOrganizationId());
-
-    FabricCaConfigJpaEntity entity;
-    boolean hasChanged = false;
-
-    if (existingOpt.isPresent()) {
-      entity = existingOpt.get();
-
-      // Dirty checking: Only update and save if the properties have actually changed
-      // in the YAML file
-      if (!isEqual(entity.getCaUrl(), entry.getCaUrl()) ||
-          !isEqual(entity.getCaName(), entry.getCaName())) {
-
-        entity.setCaUrl(entry.getCaUrl());
-        entity.setCaName(entry.getCaName());
-        hasChanged = true;
-        log.info("Updating existing Fabric CA Configuration for Organization: {}", entry.getOrganizationId());
-      }
-    } else {
-      entity = new FabricCaConfigJpaEntity();
-      // Do NOT assign the id manually: the entity uses @UuidGenerator (an
-      // insert-time generator). Pre-setting the id makes Spring Data's
-      // save() treat the entity as existing and issue an UPDATE (merge)
-      // instead of an INSERT (persist), which fails with an
-      // ObjectOptimisticLockingFailureException ("Row was already updated or
-      // deleted") because the row does not exist yet.
-      entity.setOrganizationId(entry.getOrganizationId());
-      entity.setCaUrl(entry.getCaUrl());
-      entity.setCaName(entry.getCaName());
-      hasChanged = true;
-      log.info("Seeding new Fabric CA Configuration for Organization: {}", entry.getOrganizationId());
-    }
-
-    if (hasChanged) {
-      caConfigJpaRepository.save(entity);
-    }
-  }
-
-  private boolean isEqual(String s1, String s2) {
-    if (s1 == null && s2 == null)
-      return true;
-    if (s1 == null || s2 == null)
-      return false;
-    return s1.equals(s2);
+    caConfigJpaRepository.findByOrganizationId(entry.getOrganizationId())
+        .ifPresentOrElse(
+            existing -> {
+              boolean changed = false;
+              if (!entry.getCaUrl().equals(existing.getCaUrl())) {
+                existing.setCaUrl(entry.getCaUrl());
+                changed = true;
+              }
+              if (!entry.getCaName().equals(existing.getCaName())) {
+                existing.setCaName(entry.getCaName());
+                changed = true;
+              }
+              if (changed) {
+                caConfigJpaRepository.save(existing);
+                log.info("Updated Fabric CA Configuration for Organization: {}", entry.getOrganizationId());
+              }
+            },
+            () -> {
+              FabricCaConfigJpaEntity entity = new FabricCaConfigJpaEntity();
+              entity.setOrganizationId(entry.getOrganizationId());
+              entity.setCaUrl(entry.getCaUrl());
+              entity.setCaName(entry.getCaName());
+              caConfigJpaRepository.save(entity);
+              log.info("Seeded new Fabric CA Configuration for Organization: {}", entry.getOrganizationId());
+            });
   }
 
   // --- Dynamic YAML Parsing DTO wrapper ---

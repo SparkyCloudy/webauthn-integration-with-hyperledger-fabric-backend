@@ -10,8 +10,8 @@ public class FabricCaRouter {
     }
 
     return switch (role.toUpperCase()) {
-      case "STUDENT" -> new FabricCaRoute("JTI", "jti");
-      case "LECTURER" -> new FabricCaRoute("JTI", "jti");
+      case "STUDENT" -> new FabricCaRoute("JurusanTI", "jti");
+      case "LECTURER" -> new FabricCaRoute("JurusanTI", "jti");
       case "ADMIN" -> new FabricCaRoute("Puskom", "puskom");
       default -> throw new IllegalArgumentException("Unsupported user role for Fabric CA routing: " + role);
     };
