@@ -115,6 +115,14 @@ fabric:
   ca:
     url: ${FABRIC_CA_URL:http://localhost:7054}
     mock: ${FABRIC_CA_MOCK:true}
+  gateway:
+    endpoint: ${FABRIC_GATEWAY_ENDPOINT:peer0.org1.example.com:7051}
+    channel: ${FABRIC_GATEWAY_CHANNEL:mychannel}
+    chaincode: ${FABRIC_GATEWAY_CHAINCODE:basic}
+    msp-id: ${FABRIC_GATEWAY_MSP_ID:Org1MSP}
+    tls-cert-path: ${FABRIC_GATEWAY_TLS_CERT_PATH:classpath:certs/peers-tls-bundle.pem}
+    client-cert-path: ${FABRIC_GATEWAY_CLIENT_CERT_PATH:classpath:certs/backend-fabric-gateway-client.crt}
+    client-key-path: ${FABRIC_GATEWAY_CLIENT_KEY_PATH:classpath:keys/backend-fabric-gateway-client.key}
 
 logging:
   # =============================================================================
