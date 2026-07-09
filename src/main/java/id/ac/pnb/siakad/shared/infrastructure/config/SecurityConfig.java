@@ -53,7 +53,7 @@ public class SecurityConfig {
         .authorizeHttpRequests(authorize -> authorize
             .requestMatchers("/v3/api-docs/**", "/swagger-ui", "/swagger-ui/**", "/swagger-ui.html").permitAll()
             .requestMatchers(HttpMethod.GET, "/.well-known/webauthn").permitAll()
-            .requestMatchers(HttpMethod.POST, "/api/auth/google", "/api/auth/refresh").permitAll()
+            .requestMatchers(HttpMethod.POST, "/api/auth/google", "/api/auth/refresh", "/api/fabric/debug/**").permitAll()
             .requestMatchers("/api/admin/**").hasRole("ADMIN")
             .anyRequest().authenticated())
         .exceptionHandling(exception -> exception

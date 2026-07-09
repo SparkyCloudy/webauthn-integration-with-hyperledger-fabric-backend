@@ -17,10 +17,9 @@ import id.ac.pnb.siakad.fabric.api.dto.EnrollRequest;
 import id.ac.pnb.siakad.fabric.api.dto.PreRegisterRequest;
 import id.ac.pnb.siakad.fabric.application.dto.FabricRegistrationResponse;
 import id.ac.pnb.siakad.fabric.application.dto.FabricWalletResponse;
+import id.ac.pnb.siakad.fabric.application.dto.TransactionDto.*;
 import id.ac.pnb.siakad.fabric.application.port.FabricWalletQueryGateway;
-import id.ac.pnb.siakad.fabric.application.usecases.EnrollFabricIdentityUseCase;
-import id.ac.pnb.siakad.fabric.application.usecases.PreRegisterFabricIdentityUseCase;
-import id.ac.pnb.siakad.fabric.application.usecases.ResendFabricEnrollmentEmailUseCase;
+import id.ac.pnb.siakad.fabric.application.usecases.*;
 import id.ac.pnb.siakad.fabric.domain.model.FabricIdentity;
 import id.ac.pnb.siakad.fabric.domain.model.FabricRegistration;
 import id.ac.pnb.siakad.shared.api.dto.ApiResponse;
@@ -40,6 +39,10 @@ public class FabricController {
   private final PreRegisterFabricIdentityUseCase preRegisterUseCase;
   private final ResendFabricEnrollmentEmailUseCase resendEmailUseCase;
   private final EnrollFabricIdentityUseCase enrollUseCase;
+  private final PrepareProposalUseCase prepareProposalUseCase;
+  private final SubmitSignedProposalUseCase submitSignedProposalUseCase;
+  private final SubmitSignedTransactionUseCase submitSignedTransactionUseCase;
+  private final ConfirmCommitUseCase confirmCommitUseCase;
 
   private final LoggerGateway loggerGateway;
   private final FabricWalletQueryGateway fabricWalletQueryGateway;
@@ -129,6 +132,58 @@ public class FabricController {
         .orElseThrow(() -> new RuntimeException("No Fabric identity wallet enrolled for this account."));
 
     var response = new ApiResponse<>("Fabric wallet retrieved successfully", wallet);
+    return ResponseEntity.ok(response);
+  }
+
+  @PostMapping("/transactions/prepare-proposal")
+  public ResponseEntity<ApiResponse<ProposalPrepResponse>> prepareProposal(
+      Principal principal,
+      @Valid @RequestBody ProposalPrepRequest request) {
+    loggerGateway.info("User {} requesting transaction proposal prep for: {}", principal.getName(), request.transactionName());
+    
+    ProposalPrepResponse data = prepareProposalUseCase.execute(
+        principal.getName(), request.transactionName(), request.args());
+        
+    var response = new ApiResponse<>("Proposal prepared successfully", data);
+    return ResponseEntity.ok(response);
+  }
+
+  @PostMapping("/transactions/endorse")
+  public ResponseEntity<ApiResponse<EndorsementResponse>> endorseProposal(
+      Principal principal,
+      @Valid @RequestBody EndorsementRequest request) {
+    loggerGateway.info("User {} submitting signed proposal for endorsement", principal.getName());
+    
+    EndorsementResponse data = submitSignedProposalUseCase.execute(
+        principal.getName(), request.unsignedProposalBase64(), request.signatureHex());
+        
+    var response = new ApiResponse<>("Proposal endorsed and transaction prepared successfully", data);
+    return ResponseEntity.ok(response);
+  }
+
+  @PostMapping("/transactions/submit")
+  public ResponseEntity<ApiResponse<TransactionSubmitResponse>> submitTransaction(
+      Principal principal,
+      @Valid @RequestBody TransactionSubmitRequest request) {
+    loggerGateway.info("User {} submitting signed transaction for commit", principal.getName());
+    
+    TransactionSubmitResponse data = submitSignedTransactionUseCase.execute(
+        principal.getName(), request.unsignedTransactionBase64(), request.signatureHex());
+        
+    var response = new ApiResponse<>("Transaction delivered to orderer; sign the commit digest to confirm", data);
+    return ResponseEntity.ok(response);
+  }
+
+  @PostMapping("/transactions/commit-status")
+  public ResponseEntity<ApiResponse<CommitStatusResponse>> commitStatus(
+      Principal principal,
+      @Valid @RequestBody CommitStatusRequest request) {
+    loggerGateway.info("User {} confirming on-ledger commit status", principal.getName());
+
+    CommitStatusResponse data = confirmCommitUseCase.execute(
+        principal.getName(), request.unsignedCommitBase64(), request.signatureHex());
+
+    var response = new ApiResponse<>("Commit status retrieved successfully", data);
     return ResponseEntity.ok(response);
   }
 }
