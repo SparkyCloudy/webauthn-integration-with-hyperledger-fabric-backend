@@ -1,0 +1,56 @@
+cff-version: 1.2.0
+title: "WebAuthn Integration with Hyperledger Fabric (Backend): Non-Custodial Offline Signing with WebAuthn PRF"
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+authors:
+  - given-names: "I Made Prajna Paramahansa"
+    family-names: "Satriagama"
+    email: "2215354047@pnb.ac.id"
+    affiliation: "Jurusan Teknologi Informasi, Politeknik Negeri Bali"
+  - given-names: "I Nyoman Gede Arya"
+    family-names: "Astawa"
+    affiliation: "Jurusan Teknologi Informasi, Politeknik Negeri Bali"
+  - given-names: "Agus Adi"
+    family-names: "Putrawan"
+    affiliation: "Jurusan Teknologi Informasi, Politeknik Negeri Bali"
+repository-code: "https://github.com/SparkyCloudy/webauthn-integration-with-hyperledger-fabric-backend"
+url: "https://github.com/SparkyCloudy/webauthn-integration-with-hyperledger-fabric-backend"
+abstract: >-
+  Java Spring Boot modular monolith backend prototype integrating WebAuthn
+  Pseudo-Random Function (PRF) envelope-encrypted key storage with Hyperledger
+  Fabric offline transaction signing for non-custodial X.509/ECDSA key
+  management.
+keywords:
+  - "WebAuthn PRF"
+  - "Hyperledger Fabric"
+  - "offline signing"
+  - "envelope encryption"
+  - "non-custodial key management"
+  - "Spring Boot"
+license: Apache-2.0
+version: "0.0.1-SNAPSHOT"
+date-released: "2026-12-24"
+preferred-citation:
+  type: article
+  title: "Pemanfaatan Ekstensi PRF WebAuthn untuk Pembungkusan Kunci Privat Sisi Klien pada Penandatanganan Transaksi Offline Hyperledger Fabric: Purwarupa dan Evaluasi Kelayakan"
+  authors:
+    - given-names: "I Made Prajna Paramahansa"
+      family-names: "Satriagama"
+      email: "2215354047@pnb.ac.id"
+      affiliation: "Jurusan Teknologi Informasi, Politeknik Negeri Bali"
+    - given-names: "I Nyoman Gede Arya"
+      family-names: "Astawa"
+      affiliation: "Jurusan Teknologi Informasi, Politeknik Negeri Bali"
+    - given-names: "Agus Adi"
+      family-names: "Putrawan"
+      affiliation: "Jurusan Teknologi Informasi, Politeknik Negeri Bali"
+  journal: "METHOMIKA: Jurnal Manajemen Informatika & Komputerisasi Akuntansi"
+  issn: "2620-4339"
+  volume: 10
+  issue: 2
+  start: 607
+  end: 621
+  year: 2026
+  month: 10
+  doi: "10.46880/jmika.Vol10No2.pp607-621"
+  url: "https://doi.org/10.46880/jmika.Vol10No2.pp607-621"
